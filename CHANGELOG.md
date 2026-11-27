@@ -1,0 +1,186 @@
+# Historial de versiones — Análisis de requerimientos Lindo Hogar
+
+Documento vivo (siempre la última versión): https://claude.ai/artifact/5vux7Dj4pfnHgYQ5LPCcbN
+Cada versión cerrada se guarda en `docs/analisis/` como `.docx` y `.md`. El esquema de base de datos de cada versión se guarda en `db/`.
+
+| Versión | Fecha | Reglas (RN) | RF en MVP | Tablas | Archivos |
+| --- | --- | --- | --- | --- | --- |
+| **3.1** | 27/11/2026 | 61 vigentes (47 confirmadas) | 41 | 36 (sin cambios) | `docs/analisis/Analisis_Requerimientos_v3.1.md`; SQL sigue en `db/schema_v3.0.sql` |
+| 3.0 | 26/11/2026 | 61 vigentes (46 confirmadas) | 40 | 36 | `docs/analisis/Analisis_Requerimientos_v3.0.docx`, `.md`, `db/schema_v3.0.sql`, `db/erd_v3.0.md` |
+| 2.1 | 26/11/2026 | 59 (39 confirmadas) | 39 | 32 | `docs/analisis/Analisis_Requerimientos_v2.1.docx`, `.md`, `db/schema_v2.1.sql` |
+| 2.0 | 26/11/2026 | 52 (25 confirmadas) | 35 | 31 | Solo en el historial del documento vivo |
+| 1.0 | 26/11/2026 | 44 (13 confirmadas) | 30 | 23 | Solo en el historial del documento vivo |
+
+## Código
+
+| Versión | Fecha | Contenido |
+| --- | --- | --- |
+| **0.1.0** | 27/11/2026 | Etapa 1: base de datos en Supabase (36 tablas, 6 vistas, RLS en todas), inicio de sesión con roles, 12 productos de prueba, app PWA con marca (login, inicio, inventario, usuarios). |
+
+### [Código 0.1.0] — 27/11/2026
+- Proyecto Supabase `lindo-hogar` creado y migrado desde `db/schema_v3.0.sql`.
+- Cambio de esquema: `movimientos_inventario.usuario_id` acepta null para la carga inicial del sistema.
+- Seguridad: lectura por rol, escritura directa solo en catálogo (dueña), clientes (todos), proveedores/pedidos/conteos (dueña y encargado); dinero y stock solo por funciones. Auditoría automática de perfiles, configuración, variantes, clientes, ventas, créditos, planes y pagos.
+- Aclaración del negocio: una venta es solo **al contado** o **a crédito**.
+- Marca aplicada: colores, Nunito, símbolo LH en SVG, íconos de la app.
+
+## Diseño del sistema
+
+| Versión | Fecha | Contenido | Archivos |
+| --- | --- | --- | --- |
+| **Diseño 1.2** | 27/11/2026 | Venta sin elegir ubicación, con número de serie, factura de talonario y costo de envío. | `docs/diseno/Diseno_Sistema_v1.2.md` |
+| Diseño 1.1 | 26/11/2026 | Diagramas ajustados a las respuestas oficiales: sin mora, con apartados, entregas, rebaja de Bs 50/100, límite de productos y deuda con proveedores. 15 diagramas Mermaid. | `docs/diseno/Diseno_Sistema_v1.1.md`, `db/erd_v3.0.md` |
+| Diseño 1.0 | 26/11/2026 | 8 secciones con 13 diagramas Mermaid: casos de uso, procesos de venta, cobranza y compras, estados (crédito, cuota, pedido, reclamo), secuencias (venta a crédito, abono, mora nocturna), mapa de pantallas, modelo entidad-relación | `docs/diseno/Diseno_Sistema_v1.0.md`, `db/erd_v2.1.md` |
+
+### [Diseño 1.1] — 26/11/2026
+
+- **Casos de uso:** se quitan "calcular mora" y "perdonar intereses", y el actor Sistema. Se agregan apartados, entregas, cliente fijo y abonos a proveedores.
+- **Venta:**
+  - Rebaja de más de Bs 50 pide autorización (tope Bs 100).
+  - Nueva rama de apartado y nueva decisión de entrega a domicilio.
+  - Control del límite de productos y a cuenta desde Bs 500.
+- **Cobranza:** rehecha sin intereses. Las opciones son esperar, dar más plazo o recuperar el producto.
+- **Compras:** conteo al recibir con recuento, cambio de producto como resolución normal y deuda pagada en abonos.
+- **Estados:** la cuota ya no tiene "con mora". Se agregan los estados de apartado y de entrega a domicilio.
+- **Secuencias:** el abono ya no toca intereses. "Cálculo de mora" se reemplaza por "Apartar un producto".
+- **Pantallas:** se agregan entregas del día, apartados por vencer, apartado en Vender, y Entregas y apartados en Más.
+- **Modelo entidad-relación:** regenerado desde el esquema v3.0.
+
+### [Diseño 1.0] — 26/11/2026
+
+- **Decisión:** la venta a crédito es una sola llamada, `registrar_venta` con los datos del crédito. Reemplaza a `crear_credito` por separado, para que venta, stock, cuotas y pago a cuenta se guarden en una sola transacción.
+- **Nueva función:** `simular_plan`, que calcula cuotas y fechas sin guardar nada, para mostrarlas antes de confirmar.
+- **Navegación:** 5 pestañas fijas (Inicio, Stock, Vender, Cobrar, Más) y un asistente de crédito en 5 pasos. El vendedor completa hasta el paso 2; aprueba el encargado o el dueño.
+- **Pantalla de inicio por rol:** el vendedor no ve montos de dinero y el encargado no ve costos.
+
+---
+
+## [3.1] — 27/11/2026
+
+**Origen:** respuestas a N4, N6, N7, N8, N10, N14 y N17.
+
+- **Cliente fijo (N14):** es el que viene regularmente. Lo decide la dueña o quien aprueba el crédito (RN-54).
+- **Costo de envío (N17):** no es fijo; se anota en cada entrega (RN-61).
+- **Armado / para armar (N4):** mismo precio (RN-02).
+- **Número de serie (N6):** se anota siempre, así que pasa al MVP (RN-46 confirmada, RF-44 MVP).
+- **Ubicación (N7):** la tienda y la mercadería están en el mismo lugar, así que al vender no se elige ubicación. La app usa la ubicación principal automáticamente (RN-12, RF-08).
+- **Contrato (N8):** por ahora el formato actual; luego cambiará. La plantilla debe ser fácil de cambiar.
+- **Factura (N10):** talonario físico. Se retira la factura electrónica (RF-39); el sistema solo anota el número.
+- **Supuestos aceptados:** N3, N5, N13, N15, N16 y N18 no se respondieron porque el negocio está de acuerdo con el supuesto de Claude. Quedan en uso con la etiqueta **⚠ Supuesto — revisar**. N5: el resaltado amarillo no tiene efecto en el sistema.
+- **Inicio de sesión y dispositivos:** PWA responsive para celular y computadora, cuentas individuales creadas por la dueña (CLAUDE.md §7c).
+
+---
+
+## [3.0] — 26/11/2026
+
+**Origen:** respuestas oficiales del negocio a las 30 preguntas. Reemplazan a las anteriores donde no coinciden; lo que no respondieron se toma de las rondas anteriores.
+
+### Agregado
+- **Rebaja fija:** hasta Bs 50 por producto sin permiso; de Bs 50 a 100 con autorización de la dueña; más de Bs 100 bloqueado (`venta_items.rebaja`) (RN-11, RF-09).
+- **Apartados** (separar un producto con adelanto): `apartados`, `apartado_items`, `apartado_pagos` y `stock_ubicacion.reservado` (RN-60, RF-49).
+- **Entregas a domicilio:** `entregas` (RN-61, RF-50).
+- **Deuda con proveedores:** `pagos_proveedor` y `v_deuda_proveedores`; las compras se hacen a crédito por defecto (RN-58, RF-48).
+- **Cliente fijo** y límite de productos a crédito: 6 para el cliente fijo, 1 para los demás (`clientes.es_cliente_fijo`) (RN-54, RF-51).
+- **Material** en la variante (RN-02).
+- **Conteo al recibir**, con recuento si no cuadra (RN-62).
+- Medio de pago **transferencia**.
+- Preguntas nuevas N13 a N18.
+
+### Cambiado
+- **Sin intereses por atraso:** el saldo es lo acordado menos lo pagado (RN-22, RN-27).
+- **Reprogramar** pasa a llamarse "dar más plazo": plan nuevo sin recargo (RN-28).
+- **A cuenta:** mínimo Bs 500; sugerido por producto entre Bs 500 y 3.000. Ya no se permite 0 (RN-31).
+- **Stock mínimo** por defecto: 1 (RN-03).
+- **Factura con NIT** (antes CI) (RN-53).
+- **Cambios:** solo de producto, dentro de 24 horas, sin devolución de dinero (RN-38).
+- Tienda y **varios depósitos** (RN-45).
+- **Reclamo al proveedor:** lo normal es que cambie el producto (estado `cambiado`) (RN-36).
+- **Incobrable:** se recupera el producto (RN-30).
+- **Pagos:** solo se aplican a cuotas, sin intereses (RN-51).
+
+### Eliminado
+- `cargos_mora`, el cálculo nocturno con `pg_cron`, perdonar intereses (RN-49, RF-42 y RF-43 retirados).
+- `variantes.precio_minimo` (reemplazado por la rebaja fija).
+- `pagos_credito.aplicar_a` y `pago_aplicaciones.cargo_mora_id`.
+- Las preguntas N1, N9 y N12.
+
+---
+
+## [2.1] — 26/11/2026
+
+**Origen:** tercera y cuarta ronda de respuestas del dueño (Parte 2 del cuestionario, más N2 y N9).
+**Preguntas respondidas:** P3, P4, P8, P10, P12, P13, P17, P18, P21, P22, P24, P26, P27, N2, N9, N11.
+
+### Agregado
+- **Garantes:** tabla `garantes` y `creditos.garante_id`. Siempre se pide garante, con CI, celular y dirección de domicilio obligatorios (RN-55, RF-46).
+- **Familiar de referencia** obligatorio en todo cliente (`clientes.referencia_nombre`, `referencia_telefono` NOT NULL) (RN-15).
+- **Historial de pagos del cliente** visible al aprobar: vista `v_historial_cliente` (RN-56, RF-45).
+- **Facturación:** el cliente guarda CI o NIT y razón social; la venta registra número de factura (RN-53, RF-47). La emisión electrónica sigue en fase 3.
+- **Proveedores:** canal del pedido (WhatsApp, llamada, visita, catálogo) y condición de pago (contado o crédito con fecha) (RN-57, RN-58, RF-48).
+- **Recordatorios por WhatsApp** enfocados en clientes con cuotas atrasadas (RN-59, RF-19).
+- **Pagos:** opción `aplicar_a` = "solo cuotas" o "cuotas e intereses" (RN-51).
+- Monto a cuenta sugerido por variante (`variantes.a_cuenta_sugerida`).
+- Categorías iniciales propuestas: Dormitorio, Living, Línea blanca, Electrónica.
+
+### Cambiado
+- **Medios de pago:** solo efectivo y QR, siempre con recibo (RN-12, RN-25).
+- **Monto a cuenta:** ya no hay % mínimo; lo acuerda quien aprueba y puede ser 0 (RN-31).
+- **Varios créditos:** permitidos si no hay cuotas atrasadas y hay buen historial (RN-19, RN-54).
+- **Aplicación de pagos:** primero a cuotas (la más antigua), después a intereses (RN-51).
+- **Precio a crédito:** confirmado fijo por variante; las cuotas las acuerda el encargado (RN-52).
+- **Vendedor:** solo ve precios públicos, stock y características; no ve costo ni precio mínimo (RN-08, RN-11).
+- **Color** opcional en la variante (un televisor no tiene color) (RN-02).
+- **Stock mínimo** por defecto: 2 unidades (RN-03).
+- RN-37 (entregas parciales) confirmada.
+
+### Eliminado
+- Límite de crédito por cliente (`clientes.limite_credito`): no hay monto máximo (RN-20).
+- Configuración `a_cuenta_min_pct`.
+- Medios de pago transferencia y tarjeta.
+
+### Pendiente
+- Bloqueante para intereses: **N1** (cómo se calcula el interés por mora).
+- La dueña responderá: P1 (rebajas), P23 (incobrables), P25 (pedidos mal entregados), N12 (buen historial).
+- No bloqueantes: P5, P28, P29, P31, P32, N3–N8, N10.
+
+---
+
+## [2.0] — 26/11/2026
+
+**Origen:** primera ronda de respuestas del dueño, foto del cuaderno de inventario y foto de un contrato de crédito.
+**Preguntas respondidas:** P2, P6, P7, P9, P11, P14, P15, P16, P19, P20, P30.
+
+### Agregado
+- **Stock por ubicación** (tienda y depósito) y transferencias: `ubicaciones`, `stock_ubicacion`, `transferencias` (RN-45, RF-40).
+- **Plan de pagos** obligatorio y versionado: `planes_pago`, modalidad diaria/semanal/quincenal/mensual, función `generar_cuotas` con redondeo en la última cuota (RN-21, RN-47, RN-48).
+- **Intereses por mora** por cuota, acumulables y perdonables: `cargos_mora`, cálculo diario con `pg_cron` (RN-27, RN-49, RF-42, RF-43).
+- **Aplicación de pagos** a cuotas e intereses: `pago_aplicaciones`.
+- **Contrato de crédito** en PDF con el formato actual (RN-50, RF-41).
+- **Conteo físico** guiado: `conteos_fisicos`, `conteo_items` (RF-32 pasa al MVP).
+- Números de serie / IMEI: `unidades_serie` (uso en fase 2).
+- Vistas `v_stock`, `v_cuotas`; `v_cartera` rehecha.
+- Preguntas nuevas N1–N9.
+
+### Cambiado
+- Producto = tipo + marca + modelo; variante = color + presentación (armado / para armar) (RN-02).
+- Dos precios por variante: contado y crédito, más costo (RN-08, RN-10).
+- Reprogramar = nuevo plan de pagos; se guarda el anterior (RN-28).
+- Documentos del cliente: archivados en físico, foto opcional (RN-17).
+- Rol Encargado confirmado (RN-18).
+
+### Eliminado
+- Tabla `reprogramaciones_credito` (reemplazada por `planes_pago`).
+
+---
+
+## [1.0] — 26/11/2026
+
+**Origen:** entrevista inicial con la dueña.
+
+### Agregado
+- 32 preguntas abiertas (P1–P32) con propuesta estándar para cada una.
+- 44 reglas de negocio y matriz de permisos (Dueño, Encargado, Vendedor).
+- 39 requerimientos funcionales (30 en el MVP) y 14 no funcionales.
+- Stack: React + TypeScript + Vite (PWA) en Cloudflare, Supabase como backend. Vercel Hobby descartado por ser solo para uso no comercial.
+- Esquema inicial de base de datos: 23 tablas, vistas `v_cartera` y `v_por_reponer`.
+- Plan por fases del ciclo de vida.
