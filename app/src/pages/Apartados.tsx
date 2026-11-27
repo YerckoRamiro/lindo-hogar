@@ -102,7 +102,7 @@ function DetalleApartado({ a, onCambio }: { a: Fila; onCambio: () => void }) {
       <ul className="text-sm">
         {data.items.map((i) => <li key={i.id}>{i.cantidad} × {[i.variantes?.productos?.nombre, i.variantes?.color, i.variantes?.medida].filter(Boolean).join(' · ')} · {formatoBs(i.precio_unitario)}</li>)}
       </ul>
-      <p className="mt-2 text-sm">Pagos: {data.pagos.map((p) => `${formatoBs(p.monto)} (${MEDIOS[p.medio_pago as MedioPago]}, ${formatoFecha(p.creado_en)})`).join(' · ')}</p>
+      <p className="mt-2 text-sm">Pagos: {data.pagos.map((p, k) => <span key={p.id}>{k > 0 && ' · '}{formatoBs(p.monto)} ({MEDIOS[p.medio_pago as MedioPago]}, {formatoFecha(p.creado_en)}) <Link className="font-bold text-verde underline" to={`/imprimir/recibo/apartado/${p.id}`}>recibo</Link></span>)}</p>
       {a.motivo_cancelacion && <p className="text-sm">Cancelado: {a.motivo_cancelacion}</p>}
       {aviso && <p className="mt-2 rounded-xl bg-neblina px-3 py-2 text-sm font-bold text-verde">{aviso}</p>}
 

@@ -31,7 +31,11 @@ Para probar en el celular, conéctalo al mismo WiFi y abre la dirección "Networ
 2. Supabase envía un correo de confirmación: abre el enlace y luego ingresa.
 3. Los empleados crean su cuenta igual; quedan **pendientes** hasta que la dueña los active en **Usuarios**.
 
-## Publicar (Cloudflare Pages)
+## Publicar y respaldar
+
+Pasos completos en [`docs/operacion/Publicar_y_Respaldar.md`](docs/operacion/Publicar_y_Respaldar.md).
+
+### Resumen: Cloudflare Pages
 
 Proyecto conectado a este repositorio · Directorio raíz `app` · Comando `npm run build` · Salida `dist`.
 Variables: `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` (valores en `app/.env.example`).

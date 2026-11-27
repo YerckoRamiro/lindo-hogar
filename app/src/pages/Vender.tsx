@@ -123,7 +123,9 @@ export default function Vender() {
         </div>
         <div className="mt-4 flex justify-center gap-3">
           <button className="btn-principal" onClick={nuevaVenta}>Nueva venta</button>
+          {resultado.credito_id && <Link className="btn-borde" to={`/imprimir/contrato/${resultado.credito_id}`}>Contrato (PDF)</Link>}
           {resultado.credito_id && <Link className="btn-borde" to={`/cobrar/${resultado.credito_id}`}>Ver crédito</Link>}
+          <Link className="btn-borde" to={`/imprimir/venta/${resultado.venta_id}`}>Nota de venta</Link>
         </div>
       </div>
     )

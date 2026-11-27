@@ -29,3 +29,12 @@ body { @apply bg-crema text-cafe font-sans antialiased; }
 @utility chip-por-vencer { @apply chip bg-[#FBEBC8] text-dorado-oscuro; }
 @utility chip-atrasado { @apply chip bg-[#F8DADA] text-[#A3262A]; }
 @utility titulo { @apply text-2xl font-extrabold text-verde; }
+
+/* Impresión: contrato, recibos y nota de venta */
+@page { size: A4; margin: 14mm; }
+@media print {
+  html, body, #root { height: auto; background: #fff; }
+  .no-imprimir { display: none !important; }
+  .hoja table { page-break-inside: auto; }
+  .hoja tr { break-inside: avoid; }
+}

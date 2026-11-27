@@ -110,11 +110,13 @@ export function VentaDetalle() {
           {credito && <Link to={`/cobrar/${credito.id}`} className="text-sm font-bold text-verde hover:underline">Ver crédito · Contrato N° {credito.numero_contrato} →</Link>}
           {v.motivo_anulacion && <p className="text-sm">Motivo de anulación: {v.motivo_anulacion}</p>}
         </div>
-        {activa && (
+        {(
           <div className="flex flex-wrap gap-2">
-            {(dentroPlazo || esDuena) && <button className="btn-secundario" onClick={() => setAccion('cambio')}>Cambio de producto</button>}
-            {entregas.length === 0 && <button className="btn-borde" onClick={() => setAccion('entrega')}>Programar entrega</button>}
-            {esDuena && <button className="btn-borde" disabled={anular.isPending} onClick={() => { const m = window.prompt('Motivo de la anulación (se devuelve el stock y se anulan los pagos del crédito)'); if (m?.trim()) anular.mutate(m) }}>Anular venta</button>}
+            <Link className="btn-borde" to={`/imprimir/venta/${ventaId}`}>Nota de venta</Link>
+            {credito && <Link className="btn-borde" to={`/imprimir/contrato/${credito.id}`}>Contrato</Link>}
+            {activa && (dentroPlazo || esDuena) && <button className="btn-secundario" onClick={() => setAccion('cambio')}>Cambio de producto</button>}
+            {activa && entregas.length === 0 && <button className="btn-borde" onClick={() => setAccion('entrega')}>Programar entrega</button>}
+            {activa && esDuena && <button className="btn-borde" disabled={anular.isPending} onClick={() => { const m = window.prompt('Motivo de la anulación (se devuelve el stock y se anulan los pagos del crédito)'); if (m?.trim()) anular.mutate(m) }}>Anular venta</button>}
           </div>
         )}
       </div>

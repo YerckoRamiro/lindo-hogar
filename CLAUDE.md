@@ -4,7 +4,7 @@ Contexto del proyecto para quien programe con IA (Claude Code u otro asistente).
 
 | Qué | Versión vigente | Dónde |
 | --- | --- | --- |
-| Código | **0.4.0** (etapa 4) | `app/`, `supabase/` |
+| Código | **1.0.0** (etapa 5, MVP completo) | `app/`, `supabase/` |
 | Análisis de requerimientos | **3.1** (27/11/2026) | `docs/analisis/Analisis_Requerimientos_v3.1.md` · vivo: https://claude.ai/artifact/5vux7Dj4pfnHgYQ5LPCcbN |
 | Diseño del sistema (diagramas) | **1.2** | `docs/diseno/Diseno_Sistema_v1.2.md` · vivo: https://claude.ai/artifact/NXQYoCkwFxMBts44KdMYCL |
 | Esquema SQL | **3.0** (36 tablas, probado en PostgreSQL 16) | `db/schema_v3.0.sql` |
@@ -15,7 +15,7 @@ Si este archivo y los documentos vivos no coinciden, mandan los documentos vivos
 
 ---
 
-## 0. Estado del código (etapas 1 a 4 de 5 — 27/11/2026)
+## 0. Estado del código (MVP completo: etapas 1 a 5 — 27/11/2026)
 
 | Etapa | Contenido | Estado |
 | --- | --- | --- |
@@ -23,9 +23,9 @@ Si este archivo y los documentos vivos no coinciden, mandan los documentos vivos
 | 2 | Vender (contado o crédito), Cobrar (abonos, más plazo, anular), Clientes | ✅ |
 | 3 | Proveedores (pedidos, recepción con conteo, reclamos, deudas y pagos), Catálogo y precios, ajuste de stock, Conteo físico, Caja, Reportes | ✅ |
 | 4 | Historial de ventas (anular, cambio en 24 h, programar entrega), Apartados, Entregas, avisos en Inicio | ✅ |
-| 5 | Contrato y recibos en PDF, respaldo diario, publicar en Cloudflare | Pendiente |
+| 5 | Contrato, recibos y nota de venta imprimibles (PDF), Configuración, respaldo diario cifrado, publicación en Cloudflare Pages | ✅ (falta que el dueño haga los pasos de `docs/operacion/Publicar_y_Respaldar.md`) |
 
-- **Supabase:** proyecto `lindo-hogar` (id `ijomyfdwwkfeaavyimxp`, São Paulo, plan gratis). Migraciones en `supabase/migrations/` (0100 esquema · 0200 seguridad · 0300 configuración · 0400 cerrar funciones · 0500 ventas y cobros · 0600 proveedores y reportes · 0610 recepción por entregas · 0700 apartados, entregas y cambios). Datos de prueba: `supabase/seed_prueba.sql`.
+- **Supabase:** proyecto `lindo-hogar` (id `ijomyfdwwkfeaavyimxp`, São Paulo, plan gratis). Migraciones en `supabase/migrations/` (0100 esquema · 0200 seguridad · 0300 configuración · 0400 cerrar funciones · 0500 ventas y cobros · 0600 proveedores y reportes · 0610 recepción por entregas · 0700 apartados, entregas y cambios · 0800 contrato). Datos de prueba: `supabase/seed_prueba.sql`.
 - **Funciones RPC listas:** `simular_plan`, `registrar_venta(p jsonb)` (contado o crédito + series + factura + entrega en una transacción), `registrar_pago`, `dar_mas_plazo`, `anular_pago`, `anular_venta`, `recibir_pedido(p jsonb)`, `registrar_pago_proveedor`, `ajustar_stock`, `aprobar_conteo`, `transferir_stock`, `reporte_ventas`, `crear_apartado`, `abonar_apartado`, `completar_apartado`, `cancelar_apartado`, `programar_entrega`, `registrar_cambio`. Vistas `v_caja`, `v_apartados`. Ayudas: `cfg_num`, `ubicacion_principal`, `exigir_rol`, `costos_variantes`.
 - **Seguridad:** RLS en todas las tablas; sin acceso anónimo; nadie borra; stock y dinero solo por RPC. Costos ocultos por privilegios de columna en `variantes`, `venta_items`, `movimientos_inventario`: **no usar `select('*')` en esas tablas**.
 - **Usuarios:** la primera cuenta es la dueña; las siguientes quedan pendientes hasta que la dueña las active.
@@ -33,6 +33,10 @@ Si este archivo y los documentos vivos no coinciden, mandan los documentos vivos
 - **Supuestos de la etapa 2 (⚠ revisar):** una rebaja de Bs 50 a 100 se registra con la sesión de la dueña (no hay autorización a distancia); el vendedor arma la venta a crédito pero la confirma la dueña o el encargado; el recordatorio de cobro abre WhatsApp con un mensaje listo (no se envía solo).
 - **Supuestos de la etapa 3 (⚠ revisar):** el encargado ve el costo en los pedidos a proveedores (los arma él); Caja y Reportes solo para dueña y encargado; la ganancia y el valor del inventario solo los ve la dueña; productos con N° de serie se cargan al stock con sus números (no con ajuste); el pedido queda "recibido en parte" hasta que llegue todo o se cierre con faltantes.
 - **Supuestos de la etapa 4 (⚠ revisar):** el cambio es por productos del mismo valor de lista; para otro valor, la dueña anula y se vende de nuevo. Fuera de las 24 h solo la dueña autoriza un cambio. El apartado usa el precio al contado y se completa cobrando el saldo; al cancelar (dueña o encargado) se libera el stock y el adelanto no se devuelve en dinero. En la Caja, los pagos de apartado entran el día que se pagan (la venta final no se cuenta dos veces).
+- **Repositorio:** https://github.com/YerckoRamiro/lindo-hogar (rama `main`). La app de Claude en GitHub tiene permiso de escritura. La carpeta del PC `Documentos\Lindo Hogar` es una copia con git: `git pull` para traer cambios.
+- **Impresión (etapa 5):** rutas `/imprimir/contrato/:creditoId`, `/imprimir/recibo/credito/:pagoId`, `/imprimir/recibo/apartado/:pagoId`, `/imprimir/venta/:ventaId`. Se imprimen o guardan como PDF desde el navegador (sin librerías). El texto del contrato es la plantilla `configuracion.plantilla_contrato` con marcas `{{cliente}}`, `{{saldo}}`, etc.; la dueña la edita en Más → Configuración. Datos de la tienda en `configuracion.tienda`.
+- **Respaldo:** `.github/workflows/respaldo.yml` (pg_dump 17 de `public` y `auth`, cifrado con gpg AES-256, artefacto de 30 días). Necesita los secretos `SUPABASE_DB_URL` y `BACKUP_PASSPHRASE`. No respalda las fotos de Storage.
+- **Publicación:** Cloudflare Pages conectado a GitHub (raíz `app`, `npm run build`, salida `dist`, `NODE_VERSION=22`). `app/public/_redirects` para las rutas de la SPA. Pasos en `docs/operacion/Publicar_y_Respaldar.md`.
 - **Pendiente técnico:** restablecer la contraseña de un empleado desde la cuenta de la dueña necesita una Edge Function con la llave de servicio.
 
 ## 1. El negocio

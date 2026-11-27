@@ -119,14 +119,14 @@ export function CreditoDetalle() {
 
   const [monto, setMonto] = useState('')
   const [medio, setMedio] = useState<MedioPago>('efectivo')
-  const [recibo, setRecibo] = useState<{ numero_recibo: number; monto: number; saldo: number } | null>(null)
+  const [recibo, setRecibo] = useState<{ pago_id: number; numero_recibo: number; monto: number; saldo: number } | null>(null)
   const refrescar = () => { qc.invalidateQueries({ queryKey: ['credito', creditoId] }); qc.invalidateQueries({ queryKey: ['cartera'] }); qc.invalidateQueries({ queryKey: ['resumen-inicio'] }) }
 
   const abonar = useMutation({
     mutationFn: async () => {
       const { data, error } = await supabase.rpc('registrar_pago', { p_credito_id: creditoId, p_monto: Number(monto), p_medio_pago: medio })
       if (error) throw error
-      return data as { numero_recibo: number; monto: number; saldo: number }
+      return data as { pago_id: number; numero_recibo: number; monto: number; saldo: number }
     },
     onSuccess: (r) => { setRecibo(r); setMonto(''); refrescar() },
   })
@@ -157,7 +157,10 @@ export function CreditoDetalle() {
           <p><Link to={`/clientes/${c.clientes.id}`} className="font-bold text-verde hover:underline">{c.clientes.nombre}</Link> · CI {c.clientes.ci} · {c.clientes.celular}</p>
           {c.garantes && <p className="text-sm">Garante: {c.garantes.nombre} · {c.garantes.celular}</p>}
         </div>
-        <a className="btn-secundario" href={enlaceWhatsApp(c.clientes.celular, recordatorio)} target="_blank" rel="noreferrer">Recordar por WhatsApp</a>
+        <div className="flex flex-wrap gap-2">
+          <Link className="btn-borde" to={`/imprimir/contrato/${c.id}`}>Contrato (PDF)</Link>
+          <a className="btn-secundario" href={enlaceWhatsApp(c.clientes.celular, recordatorio)} target="_blank" rel="noreferrer">Recordar por WhatsApp</a>
+        </div>
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -170,7 +173,7 @@ export function CreditoDetalle() {
       {c.estado === 'activo' && (
         <section className="tarjeta mt-4">
           <h2 className="mb-3 font-extrabold text-verde">Registrar abono</h2>
-          {recibo && <p className="mb-3 rounded-xl bg-neblina px-3 py-2 font-bold text-verde">Recibo N° {recibo.numero_recibo} · {formatoBs(recibo.monto)} · Saldo {formatoBs(recibo.saldo)}</p>}
+          {recibo && <p className="mb-3 rounded-xl bg-neblina px-3 py-2 font-bold text-verde">Recibo N° {recibo.numero_recibo} · {formatoBs(recibo.monto)} · Saldo {formatoBs(recibo.saldo)} · <Link className="underline" to={`/imprimir/recibo/credito/${recibo.pago_id}`}>Imprimir recibo</Link></p>}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <label className="etiqueta flex-1">Monto (Bs)
               <input type="number" min={1} className="campo mt-1 font-normal" placeholder={proxima ? String(Number(proxima.pendiente)) : ''} value={monto} onChange={(e) => setMonto(e.target.value)} />
@@ -216,6 +219,7 @@ export function CreditoDetalle() {
               {p.anulado && <span className="block text-xs">Anulado: {p.motivo_anulacion}</span>}</span>
             <span className="flex items-center gap-3">
               <b className={p.anulado ? 'line-through' : ''}>{formatoBs(p.monto)}</b>
+              <Link className="text-sm font-bold text-verde hover:underline" to={`/imprimir/recibo/credito/${p.id}`}>Recibo</Link>
               {esDuena && !p.anulado && (
                 <button className="text-sm font-bold text-terracota" disabled={anular.isPending}
                   onClick={() => { const motivo = window.prompt('Motivo de la anulación'); if (motivo?.trim()) anular.mutate({ pago: p.id, motivo }) }}>Anular</button>

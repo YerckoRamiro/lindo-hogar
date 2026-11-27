@@ -13,6 +13,7 @@ const OPCIONES: { a: string; texto: string; icono: NombreIcono; roles?: Rol[] }[
   { a: '/catalogo', texto: 'Catálogo y precios', icono: 'catalogo', roles: ['propietario'] },
   { a: '/conteo', texto: 'Conteo físico', icono: 'conteo', roles: ['propietario', 'encargado'] },
   { a: '/usuarios', texto: 'Usuarios', icono: 'usuarios', roles: ['propietario'] },
+  { a: '/configuracion', texto: 'Configuración y contrato', icono: 'configuracion', roles: ['propietario'] },
 ]
 
 export default function Mas() {

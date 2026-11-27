@@ -20,6 +20,8 @@ import Reportes from './pages/Reportes'
 import Ventas, { VentaDetalle } from './pages/Ventas'
 import Apartados from './pages/Apartados'
 import Entregas from './pages/Entregas'
+import Configuracion from './pages/Configuracion'
+import { Contrato, NotaVenta, ReciboApartado, ReciboCredito } from './pages/Imprimir'
 
 export default function App() {
   const { session, perfil, cargando } = useAuth()
@@ -38,6 +40,11 @@ export default function App() {
 
   return (
     <Routes>
+      {/* Hojas imprimibles, sin menú */}
+      <Route path="imprimir/contrato/:id" element={<Contrato />} />
+      <Route path="imprimir/recibo/credito/:id" element={<ReciboCredito />} />
+      <Route path="imprimir/recibo/apartado/:id" element={<ReciboApartado />} />
+      <Route path="imprimir/venta/:id" element={<NotaVenta />} />
       <Route element={<Layout />}>
         <Route index element={<Inicio />} />
         <Route path="stock" element={<Stock />} />
@@ -57,6 +64,7 @@ export default function App() {
         {gestion && <Route path="reportes" element={<Reportes />} />}
         {gestion && <Route path="conteo" element={<Conteo />} />}
         {perfil.rol === 'propietario' && <Route path="catalogo" element={<Catalogo />} />}
+        {perfil.rol === 'propietario' && <Route path="configuracion" element={<Configuracion />} />}
         <Route path="usuarios" element={perfil.rol === 'propietario' ? <Usuarios /> : <Navigate to="/" />} />
         <Route path="mas" element={<Mas />} />
         <Route path="*" element={<Navigate to="/" />} />

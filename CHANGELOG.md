@@ -15,10 +15,20 @@ Cada versión cerrada se guarda en `docs/analisis/` como `.docx` y `.md`. El esq
 
 | Versión | Fecha | Contenido |
 | --- | --- | --- |
-| **0.4.0** | 27/11/2026 | Etapa 4: apartados, entregas a domicilio, cambios de producto, historial de ventas con anulación, avisos en Inicio. |
+| **1.0.0** | 27/11/2026 | Etapa 5 (MVP completo): contrato con el formato de la tienda, recibos y nota de venta imprimibles en PDF, montos en letras, página de Configuración, respaldo diario cifrado, preparación para Cloudflare Pages. |
+| 0.4.0 | 27/11/2026 | Etapa 4: apartados, entregas a domicilio, cambios de producto, historial de ventas con anulación, avisos en Inicio. |
 | 0.3.0 | 27/11/2026 | Etapa 3: proveedores, recepción con conteo y reclamos automáticos, deudas y pagos a proveedores, catálogo y precios, ajuste de stock, conteo físico, caja y reportes. |
 | 0.2.0 | 27/11/2026 | Etapa 2: funciones de venta (contado o crédito), cobro, más plazo y anulación; pantallas Vender, Créditos y Clientes. |
 | 0.1.0 | 27/11/2026 | Etapa 1: base de datos en Supabase (36 tablas, 6 vistas, RLS en todas), inicio de sesión con roles, 12 productos de prueba, app PWA con marca (login, inicio, inventario, usuarios). |
+
+### [Código 1.0.0] — 27/11/2026
+- Migración `0800_contrato`: dirección, celulares y propietario en `configuracion.tienda`; `plantilla_contrato` y `clausula_contrato` con el texto del contrato actual (N8).
+- **Contrato:** mismo formato que el de papel (cabecera de la tienda, "CUENTA DE …", tabla de productos, total / a cuenta / saldo / cuota, texto, cláusula legal, firmas "Entregué conforme" y "Recibí conforme"), más N° de serie, garante y un plan de pagos con columnas para anotar y firmar cada pago.
+- **Recibos** de abono, a cuenta y apartado, con monto en letras ("… 00/100 Bolivianos") y saldo después del pago. **Nota de venta** con rebaja y N° de factura del talonario.
+- Botones para imprimir en Vender, Ventas, Créditos y Apartados. Se imprime o guarda como PDF desde el navegador del celular o la PC.
+- **Configuración** (dueña): datos de la tienda, texto del contrato y límites (rebajas, a cuenta mínimo, productos a crédito, horas de cambio, días de apartado).
+- **Respaldo diario** con GitHub Actions: pg_dump 17, cifrado AES-256, guardado 30 días.
+- `app/public/_redirects` y guía `docs/operacion/Publicar_y_Respaldar.md` (Cloudflare Pages, URLs de Supabase Auth, instalar la app, restaurar un respaldo).
 
 ### [Código 0.4.0] — 27/11/2026
 - Migración `0700_apartados_entregas_cambios`: `apartado_items.precio_lista`; `crear_apartado` (reserva stock, rebaja con las mismas reglas, adelanto menor al total, vence en `dias_apartado`), `abonar_apartado`, `completar_apartado` (cobra el saldo, pide series y crea la venta al contado), `cancelar_apartado` (libera la reserva), vista `v_apartados` (marca vencidos); `programar_entrega`; `registrar_cambio` (24 h, mismo valor, devuelve stock o lo marca con falla, mueve series). En `v_caja`, "Pago de apartado".

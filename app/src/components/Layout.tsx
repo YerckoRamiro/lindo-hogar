@@ -18,6 +18,7 @@ const MENU_LATERAL: Item[] = [
   { a: '/caja', texto: 'Caja', icono: 'caja', roles: ['propietario', 'encargado'] },
   { a: '/reportes', texto: 'Reportes', icono: 'reportes', roles: ['propietario', 'encargado'] },
   { a: '/usuarios', texto: 'Usuarios', icono: 'usuarios', roles: ['propietario'] },
+  { a: '/configuracion', texto: 'Configuración', icono: 'configuracion', roles: ['propietario'] },
 ]
 
 // Celular: 5 pestañas fijas abajo.
