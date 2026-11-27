@@ -4,7 +4,7 @@ Contexto del proyecto para quien programe con IA (Claude Code u otro asistente).
 
 | Qué | Versión vigente | Dónde |
 | --- | --- | --- |
-| Código | **0.1.0** (etapa 1) | `app/`, `supabase/` |
+| Código | **0.2.0** (etapa 2) | `app/`, `supabase/` |
 | Análisis de requerimientos | **3.1** (27/11/2026) | `docs/analisis/Analisis_Requerimientos_v3.1.md` · vivo: https://claude.ai/artifact/5vux7Dj4pfnHgYQ5LPCcbN |
 | Diseño del sistema (diagramas) | **1.2** | `docs/diseno/Diseno_Sistema_v1.2.md` · vivo: https://claude.ai/artifact/NXQYoCkwFxMBts44KdMYCL |
 | Esquema SQL | **3.0** (36 tablas, probado en PostgreSQL 16) | `db/schema_v3.0.sql` |
@@ -15,14 +15,23 @@ Si este archivo y los documentos vivos no coinciden, mandan los documentos vivos
 
 ---
 
-## 0. Estado del código (etapa 1 de 5 — terminada 27/11/2026)
+## 0. Estado del código (etapas 1 y 2 de 5 — 27/11/2026)
 
-- **Supabase:** proyecto `lindo-hogar` (id `ijomyfdwwkfeaavyimxp`, región São Paulo, plan gratis). Migraciones aplicadas: `supabase/migrations/2026112700010x_*.sql` (esquema, seguridad, configuración inicial, cerrar funciones). Datos de prueba: `supabase/seed_prueba.sql` (12 productos, 14 variantes, 35 unidades, 15 series).
-- **Seguridad:** RLS en todas las tablas; sin acceso anónimo; nadie borra (sin políticas DELETE); stock y dinero sin escritura directa (solo RPC, etapa 2). Costos ocultos por privilegios de columna en `variantes`, `venta_items`, `movimientos_inventario`: **no usar `select('*')` en esas tablas**. La dueña ve costos con `costos_variantes()`.
-- **Usuarios:** la primera cuenta creada es la dueña (propietario, activa). Las siguientes entran como vendedor inactivo hasta que la dueña las active en Usuarios (trigger `crear_perfil_nuevo_usuario`).
-- **App (`app/`):** React 19 + Vite 7 + Tailwind 4 + TanStack Query + supabase-js + PWA. Hecho: login/registro, cuenta pendiente, menú lateral (PC) y 5 pestañas (celular), Inicio con resumen, Inventario con búsqueda y "por reponer", Usuarios (activar y rol), Más. El resto de pantallas muestran "Próximamente".
-- **Siguiente (etapa 2):** RPC `simular_plan`, `registrar_venta` (contado o crédito), `registrar_pago`, `dar_mas_plazo` y pantallas Vender, Cobrar y Clientes.
-- **Pendiente técnico:** restablecer contraseña de un empleado desde la cuenta de la dueña requiere una Edge Function con la llave de servicio (etapa 3).
+| Etapa | Contenido | Estado |
+| --- | --- | --- |
+| 1 | Base de datos, seguridad, inicio de sesión, inventario, usuarios | ✅ |
+| 2 | Vender (contado o crédito), Cobrar (abonos, más plazo, anular), Clientes | ✅ |
+| 3 | Inventario y proveedores: pedidos, recepción con conteo, reclamos, deudas, transferencias; Caja y Reportes | Pendiente |
+| 4 | Apartados, entregas del día, cambios en 24 h, anular venta en pantalla | Pendiente |
+| 5 | Contrato y recibos en PDF, respaldo diario, publicar en Cloudflare | Pendiente |
+
+- **Supabase:** proyecto `lindo-hogar` (id `ijomyfdwwkfeaavyimxp`, São Paulo, plan gratis). Migraciones en `supabase/migrations/` (0100 esquema · 0200 seguridad · 0300 configuración · 0400 cerrar funciones · 0500 ventas y cobros). Datos de prueba: `supabase/seed_prueba.sql`.
+- **Funciones RPC listas:** `simular_plan`, `registrar_venta(p jsonb)` (contado o crédito + series + factura + entrega en una transacción), `registrar_pago`, `dar_mas_plazo`, `anular_pago`, `anular_venta`. Ayudas: `cfg_num`, `ubicacion_principal`, `exigir_rol`, `costos_variantes`.
+- **Seguridad:** RLS en todas las tablas; sin acceso anónimo; nadie borra; stock y dinero solo por RPC. Costos ocultos por privilegios de columna en `variantes`, `venta_items`, `movimientos_inventario`: **no usar `select('*')` en esas tablas**.
+- **Usuarios:** la primera cuenta es la dueña; las siguientes quedan pendientes hasta que la dueña las active.
+- **App (`app/`):** React 19 + Vite 7 + Tailwind 4 + TanStack Query + supabase-js + PWA. Pantallas: Login, Inicio, Inventario, Vender, Créditos (lista y detalle), Clientes (lista, alta, detalle), Usuarios, Más. Verificar tipos: `npx tsc --noEmit` en `app/`.
+- **Supuestos de la etapa 2 (⚠ revisar):** una rebaja de Bs 50 a 100 se registra con la sesión de la dueña (no hay autorización a distancia); el vendedor arma la venta a crédito pero la confirma la dueña o el encargado; el recordatorio de cobro abre WhatsApp con un mensaje listo (no se envía solo).
+- **Pendiente técnico:** restablecer la contraseña de un empleado desde la cuenta de la dueña necesita una Edge Function con la llave de servicio.
 
 ## 1. El negocio
 

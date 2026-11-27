@@ -15,7 +15,14 @@ Cada versión cerrada se guarda en `docs/analisis/` como `.docx` y `.md`. El esq
 
 | Versión | Fecha | Contenido |
 | --- | --- | --- |
-| **0.1.0** | 27/11/2026 | Etapa 1: base de datos en Supabase (36 tablas, 6 vistas, RLS en todas), inicio de sesión con roles, 12 productos de prueba, app PWA con marca (login, inicio, inventario, usuarios). |
+| **0.2.0** | 27/11/2026 | Etapa 2: funciones de venta (contado o crédito), cobro, más plazo y anulación; pantallas Vender, Créditos y Clientes. |
+| 0.1.0 | 27/11/2026 | Etapa 1: base de datos en Supabase (36 tablas, 6 vistas, RLS en todas), inicio de sesión con roles, 12 productos de prueba, app PWA con marca (login, inicio, inventario, usuarios). |
+
+### [Código 0.2.0] — 27/11/2026
+- Migración `0500_ventas_y_cobros`: `registrar_venta` en una sola transacción (stock con bloqueo, rebaja ≤ Bs 50 libre / ≤ 100 dueña, series obligatorias en productos que las llevan, límite de productos, cuotas atrasadas, a cuenta mínimo, documentos, plan y cuotas, pago a cuenta, entrega). `registrar_pago` aplica a la cuota más antigua y cierra el crédito al llegar a 0. `dar_mas_plazo` crea un plan nuevo con el saldo, sin recargo. `anular_pago` y `anular_venta` (devuelve stock y series).
+- `entregas.costo_envio` (N17).
+- Pantallas: Vender (productos, rebaja, series, cliente, garante, simulación de cuotas, factura de talonario, entrega), Créditos (lista por estado, abono con recibo, cuotas, pagos, más plazo, anular, recordatorio por WhatsApp), Clientes (lista, alta, edición, historial, créditos).
+- Probado en PostgreSQL local: 14.500 en 6 cuotas = 5 × 2.416 + 2.420; vendedor bloqueado en rebaja > Bs 50 y en crédito; límite de 1 producto; abono mayor al saldo rechazado.
 
 ### [Código 0.1.0] — 27/11/2026
 - Proyecto Supabase `lindo-hogar` creado y migrado desde `db/schema_v3.0.sql`.

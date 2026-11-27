@@ -8,6 +8,9 @@ import Inicio from './pages/Inicio'
 import Stock from './pages/Stock'
 import Usuarios from './pages/Usuarios'
 import Mas from './pages/Mas'
+import Vender from './pages/Vender'
+import Cobrar, { CreditoDetalle } from './pages/Cobrar'
+import Clientes, { ClienteDetalle } from './pages/Clientes'
 import Proximamente from './pages/Proximamente'
 
 export default function App() {
@@ -28,9 +31,11 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<Inicio />} />
         <Route path="stock" element={<Stock />} />
-        <Route path="vender" element={<Proximamente titulo="Ventas" detalle="Venta al contado o a crédito, con rebaja y número de serie." etapa={2} />} />
-        <Route path="cobrar" element={<Proximamente titulo="Créditos" detalle="Cuotas, abonos y quién debe cuánto." etapa={2} />} />
-        <Route path="clientes" element={<Proximamente titulo="Clientes" detalle="Datos, garantes, familiar de referencia e historial." etapa={2} />} />
+        <Route path="vender" element={<Vender />} />
+        <Route path="cobrar" element={<Cobrar />} />
+        <Route path="cobrar/:id" element={<CreditoDetalle />} />
+        <Route path="clientes" element={<Clientes />} />
+        <Route path="clientes/:id" element={<ClienteDetalle />} />
         <Route path="caja" element={<Proximamente titulo="Caja" detalle="Cobros del día por efectivo, QR y transferencia." etapa={3} />} />
         <Route path="reportes" element={<Proximamente titulo="Reportes" detalle="Cartera, ventas y stock." etapa={3} />} />
         <Route path="usuarios" element={perfil.rol === 'propietario' ? <Usuarios /> : <Navigate to="/" />} />
