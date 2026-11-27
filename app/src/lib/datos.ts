@@ -29,6 +29,7 @@ export const primeraCuotaSugerida = (m: Modalidad) =>
 export type Config = {
   rebaja_fija_bs: number; rebaja_maxima_bs: number; a_cuenta_minimo_bs: number
   max_productos_credito_fijo: number; max_productos_credito_normal: number
+  horas_cambio: number; dias_apartado: number; dias_por_vencer: number
 }
 export function useConfig() {
   return useQuery({

@@ -15,23 +15,24 @@ Si este archivo y los documentos vivos no coinciden, mandan los documentos vivos
 
 ---
 
-## 0. Estado del código (etapas 1 a 3 de 5 — 27/11/2026)
+## 0. Estado del código (etapas 1 a 4 de 5 — 27/11/2026)
 
 | Etapa | Contenido | Estado |
 | --- | --- | --- |
 | 1 | Base de datos, seguridad, inicio de sesión, inventario, usuarios | ✅ |
 | 2 | Vender (contado o crédito), Cobrar (abonos, más plazo, anular), Clientes | ✅ |
 | 3 | Proveedores (pedidos, recepción con conteo, reclamos, deudas y pagos), Catálogo y precios, ajuste de stock, Conteo físico, Caja, Reportes | ✅ |
-| 4 | Apartados, entregas del día, cambios en 24 h, anular venta en pantalla | Pendiente |
+| 4 | Historial de ventas (anular, cambio en 24 h, programar entrega), Apartados, Entregas, avisos en Inicio | ✅ |
 | 5 | Contrato y recibos en PDF, respaldo diario, publicar en Cloudflare | Pendiente |
 
-- **Supabase:** proyecto `lindo-hogar` (id `ijomyfdwwkfeaavyimxp`, São Paulo, plan gratis). Migraciones en `supabase/migrations/` (0100 esquema · 0200 seguridad · 0300 configuración · 0400 cerrar funciones · 0500 ventas y cobros · 0600 proveedores y reportes · 0610 recepción por entregas). Datos de prueba: `supabase/seed_prueba.sql`.
-- **Funciones RPC listas:** `simular_plan`, `registrar_venta(p jsonb)` (contado o crédito + series + factura + entrega en una transacción), `registrar_pago`, `dar_mas_plazo`, `anular_pago`, `anular_venta`, `recibir_pedido(p jsonb)`, `registrar_pago_proveedor`, `ajustar_stock`, `aprobar_conteo`, `transferir_stock`, `reporte_ventas`. Vista `v_caja`. Ayudas: `cfg_num`, `ubicacion_principal`, `exigir_rol`, `costos_variantes`.
+- **Supabase:** proyecto `lindo-hogar` (id `ijomyfdwwkfeaavyimxp`, São Paulo, plan gratis). Migraciones en `supabase/migrations/` (0100 esquema · 0200 seguridad · 0300 configuración · 0400 cerrar funciones · 0500 ventas y cobros · 0600 proveedores y reportes · 0610 recepción por entregas · 0700 apartados, entregas y cambios). Datos de prueba: `supabase/seed_prueba.sql`.
+- **Funciones RPC listas:** `simular_plan`, `registrar_venta(p jsonb)` (contado o crédito + series + factura + entrega en una transacción), `registrar_pago`, `dar_mas_plazo`, `anular_pago`, `anular_venta`, `recibir_pedido(p jsonb)`, `registrar_pago_proveedor`, `ajustar_stock`, `aprobar_conteo`, `transferir_stock`, `reporte_ventas`, `crear_apartado`, `abonar_apartado`, `completar_apartado`, `cancelar_apartado`, `programar_entrega`, `registrar_cambio`. Vistas `v_caja`, `v_apartados`. Ayudas: `cfg_num`, `ubicacion_principal`, `exigir_rol`, `costos_variantes`.
 - **Seguridad:** RLS en todas las tablas; sin acceso anónimo; nadie borra; stock y dinero solo por RPC. Costos ocultos por privilegios de columna en `variantes`, `venta_items`, `movimientos_inventario`: **no usar `select('*')` en esas tablas**.
 - **Usuarios:** la primera cuenta es la dueña; las siguientes quedan pendientes hasta que la dueña las active.
-- **App (`app/`):** React 19 + Vite 7 + Tailwind 4 + TanStack Query + supabase-js + PWA. Pantallas: Login, Inicio, Inventario, Vender, Créditos, Clientes, Proveedores (pedidos, recepción, reclamos, deudas), Catálogo (dueña), Conteo físico, Caja, Reportes, Usuarios, Más. Verificar tipos: `npx tsc --noEmit` en `app/`.
+- **App (`app/`):** React 19 + Vite 7 + Tailwind 4 + TanStack Query + supabase-js + PWA. Pantallas: Login, Inicio (con avisos de entregas y apartados), Inventario, Vender, Ventas (historial y detalle), Apartados, Entregas, Créditos, Clientes, Proveedores (pedidos, recepción, reclamos, deudas), Catálogo (dueña), Conteo físico, Caja, Reportes, Usuarios, Más. Verificar tipos: `npx tsc --noEmit` en `app/`.
 - **Supuestos de la etapa 2 (⚠ revisar):** una rebaja de Bs 50 a 100 se registra con la sesión de la dueña (no hay autorización a distancia); el vendedor arma la venta a crédito pero la confirma la dueña o el encargado; el recordatorio de cobro abre WhatsApp con un mensaje listo (no se envía solo).
 - **Supuestos de la etapa 3 (⚠ revisar):** el encargado ve el costo en los pedidos a proveedores (los arma él); Caja y Reportes solo para dueña y encargado; la ganancia y el valor del inventario solo los ve la dueña; productos con N° de serie se cargan al stock con sus números (no con ajuste); el pedido queda "recibido en parte" hasta que llegue todo o se cierre con faltantes.
+- **Supuestos de la etapa 4 (⚠ revisar):** el cambio es por productos del mismo valor de lista; para otro valor, la dueña anula y se vende de nuevo. Fuera de las 24 h solo la dueña autoriza un cambio. El apartado usa el precio al contado y se completa cobrando el saldo; al cancelar (dueña o encargado) se libera el stock y el adelanto no se devuelve en dinero. En la Caja, los pagos de apartado entran el día que se pagan (la venta final no se cuenta dos veces).
 - **Pendiente técnico:** restablecer la contraseña de un empleado desde la cuenta de la dueña necesita una Edge Function con la llave de servicio.
 
 ## 1. El negocio

@@ -3,6 +3,9 @@ import { useAuth, NOMBRE_ROL, type Rol } from '../lib/auth'
 import { Icono, type NombreIcono } from '../components/Iconos'
 
 const OPCIONES: { a: string; texto: string; icono: NombreIcono; roles?: Rol[] }[] = [
+  { a: '/ventas', texto: 'Historial de ventas', icono: 'vender' },
+  { a: '/apartados', texto: 'Apartados', icono: 'apartados' },
+  { a: '/entregas', texto: 'Entregas', icono: 'entregas' },
   { a: '/clientes', texto: 'Clientes', icono: 'clientes' },
   { a: '/proveedores', texto: 'Proveedores y pedidos', icono: 'proveedores', roles: ['propietario', 'encargado'] },
   { a: '/caja', texto: 'Caja', icono: 'caja', roles: ['propietario', 'encargado'] },

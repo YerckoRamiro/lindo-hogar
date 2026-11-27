@@ -8,7 +8,9 @@ type Item = { a: string; texto: string; icono: NombreIcono; roles?: Rol[] }
 // Computadora: menú lateral como en la pantalla de ejemplo de la marca.
 const MENU_LATERAL: Item[] = [
   { a: '/', texto: 'Inicio', icono: 'inicio' },
-  { a: '/vender', texto: 'Ventas', icono: 'vender' },
+  { a: '/ventas', texto: 'Ventas', icono: 'vender' },
+  { a: '/apartados', texto: 'Apartados', icono: 'apartados' },
+  { a: '/entregas', texto: 'Entregas', icono: 'entregas' },
   { a: '/cobrar', texto: 'Créditos', icono: 'cobrar' },
   { a: '/clientes', texto: 'Clientes', icono: 'clientes' },
   { a: '/stock', texto: 'Inventario', icono: 'stock' },

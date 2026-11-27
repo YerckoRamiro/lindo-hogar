@@ -17,6 +17,9 @@ import Catalogo from './pages/Catalogo'
 import Conteo from './pages/Conteo'
 import Caja from './pages/Caja'
 import Reportes from './pages/Reportes'
+import Ventas, { VentaDetalle } from './pages/Ventas'
+import Apartados from './pages/Apartados'
+import Entregas from './pages/Entregas'
 
 export default function App() {
   const { session, perfil, cargando } = useAuth()
@@ -39,6 +42,10 @@ export default function App() {
         <Route index element={<Inicio />} />
         <Route path="stock" element={<Stock />} />
         <Route path="vender" element={<Vender />} />
+        <Route path="ventas" element={<Ventas />} />
+        <Route path="ventas/:id" element={<VentaDetalle />} />
+        <Route path="apartados" element={<Apartados />} />
+        <Route path="entregas" element={<Entregas />} />
         <Route path="cobrar" element={<Cobrar />} />
         <Route path="cobrar/:id" element={<CreditoDetalle />} />
         <Route path="clientes" element={<Clientes />} />

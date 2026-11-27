@@ -149,7 +149,10 @@ export default function Vender() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="titulo">Nueva venta</h1>
+        <div>
+          <h1 className="titulo">Nueva venta</h1>
+          <p className="text-sm"><Link to="/ventas" className="font-bold text-verde hover:underline">Historial de ventas</Link> · <Link to="/apartados" className="font-bold text-verde hover:underline">¿Solo quiere apartar?</Link></p>
+        </div>
         <div className="grid grid-cols-2 rounded-xl bg-white p-1 ring-1 ring-arena">
           {(['contado', 'credito'] as const).map((t) => (
             <button key={t} type="button" onClick={() => setTipo(t)}

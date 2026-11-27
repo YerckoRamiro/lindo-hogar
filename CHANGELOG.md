@@ -15,9 +15,15 @@ Cada versión cerrada se guarda en `docs/analisis/` como `.docx` y `.md`. El esq
 
 | Versión | Fecha | Contenido |
 | --- | --- | --- |
-| **0.3.0** | 27/11/2026 | Etapa 3: proveedores, recepción con conteo y reclamos automáticos, deudas y pagos a proveedores, catálogo y precios, ajuste de stock, conteo físico, caja y reportes. |
+| **0.4.0** | 27/11/2026 | Etapa 4: apartados, entregas a domicilio, cambios de producto, historial de ventas con anulación, avisos en Inicio. |
+| 0.3.0 | 27/11/2026 | Etapa 3: proveedores, recepción con conteo y reclamos automáticos, deudas y pagos a proveedores, catálogo y precios, ajuste de stock, conteo físico, caja y reportes. |
 | 0.2.0 | 27/11/2026 | Etapa 2: funciones de venta (contado o crédito), cobro, más plazo y anulación; pantallas Vender, Créditos y Clientes. |
 | 0.1.0 | 27/11/2026 | Etapa 1: base de datos en Supabase (36 tablas, 6 vistas, RLS en todas), inicio de sesión con roles, 12 productos de prueba, app PWA con marca (login, inicio, inventario, usuarios). |
+
+### [Código 0.4.0] — 27/11/2026
+- Migración `0700_apartados_entregas_cambios`: `apartado_items.precio_lista`; `crear_apartado` (reserva stock, rebaja con las mismas reglas, adelanto menor al total, vence en `dias_apartado`), `abonar_apartado`, `completar_apartado` (cobra el saldo, pide series y crea la venta al contado), `cancelar_apartado` (libera la reserva), vista `v_apartados` (marca vencidos); `programar_entrega`; `registrar_cambio` (24 h, mismo valor, devuelve stock o lo marca con falla, mueve series). En `v_caja`, "Pago de apartado".
+- Pantallas: Ventas (historial por fecha, detalle con series, cambio de producto, programar entrega, anular), Apartados (nuevo, abonos, completar con series, cancelar, recordatorio por WhatsApp), Entregas (hoy, atrasadas, en camino, entregado con quién recibió, cambiar fecha, aviso por WhatsApp). Inicio avisa entregas del día y apartados por vencer. En la computadora el menú "Ventas" abre el historial.
+- Probado en PostgreSQL local: apartar reserva 1 unidad (disponible 5 → 4), abono mayor al saldo rechazado, completar sin serie rechazado y con serie crea la venta con su rebaja; cambio de cómoda blanca por wengué OK; cambio por producto de otro valor rechazado.
 
 ### [Código 0.3.0] — 27/11/2026
 - Migración `0600_proveedores_y_reportes`: total del pedido automático; `recibir_pedido` (stock, costo, números de serie y un reclamo por cada diferencia: faltante, sobrante, dañado o distinto); `registrar_pago_proveedor`; `ajustar_stock` con motivo; `aprobar_conteo`; `transferir_stock`; `reporte_ventas` (ganancia y valor del inventario solo para la dueña); vista `v_caja`. Se pueden quitar ítems de un pedido en borrador.

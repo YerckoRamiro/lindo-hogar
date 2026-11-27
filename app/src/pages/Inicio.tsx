@@ -2,15 +2,19 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { useAuth, NOMBRE_ROL } from '../lib/auth'
+import { hoyISO, sumarDias } from '../lib/datos'
 
 function useResumen() {
   return useQuery({
     queryKey: ['resumen-inicio'],
     queryFn: async () => {
-      const [stock, reponer, cartera] = await Promise.all([
+      const hoy = hoyISO()
+      const [stock, reponer, cartera, entregas, apartados] = await Promise.all([
         supabase.from('v_stock').select('disponible'),
         supabase.from('v_por_reponer').select('variante_id, producto, color, disponible'),
         supabase.from('v_cartera').select('estado_cobranza'),
+        supabase.from('entregas').select('id', { count: 'exact', head: true }).in('estado', ['pendiente', 'en_camino']).lte('fecha_programada', hoy),
+        supabase.from('v_apartados').select('id', { count: 'exact', head: true }).in('estado', ['activo', 'vencido']).lte('fecha_limite', sumarDias(hoy, 3)),
       ])
       if (stock.error) throw stock.error
       const estados = (cartera.data ?? []).map((c) => c.estado_cobranza as string)
@@ -21,6 +25,8 @@ function useResumen() {
         alDia: estados.filter((e) => e === 'al_dia').length,
         porVencer: estados.filter((e) => e === 'por_vencer').length,
         atrasados: estados.filter((e) => e === 'con_atraso' || e === 'vencido').length,
+        entregas: entregas.count ?? 0,
+        apartados: apartados.count ?? 0,
       }
     },
   })
@@ -36,6 +42,13 @@ export default function Inicio() {
       <p className="text-cafe/70">{perfil && NOMBRE_ROL[perfil.rol]} · Lindo Hogar</p>
 
       {error && <p className="mt-4 text-[#A3262A]">No se pudo cargar el resumen.</p>}
+
+      {(!!data?.entregas || !!data?.apartados) && (
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {!!data?.entregas && <Link to="/entregas" className="rounded-2xl bg-dorado p-4 font-extrabold text-verde">{data.entregas} entrega(s) para hoy o atrasadas →</Link>}
+          {!!data?.apartados && <Link to="/apartados" className="rounded-2xl bg-[#FBEBC8] p-4 font-extrabold text-dorado-oscuro">{data.apartados} apartado(s) por vencer o vencidos →</Link>}
+        </div>
+      )}
 
       <h2 className="mt-6 mb-2 text-sm font-extrabold uppercase tracking-widest text-cafe/70">Créditos</h2>
       <div className="grid grid-cols-3 gap-3">
