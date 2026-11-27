@@ -11,7 +11,12 @@ import Mas from './pages/Mas'
 import Vender from './pages/Vender'
 import Cobrar, { CreditoDetalle } from './pages/Cobrar'
 import Clientes, { ClienteDetalle } from './pages/Clientes'
-import Proximamente from './pages/Proximamente'
+import Proveedores from './pages/Proveedores'
+import { PedidoDetalle, PedidoNuevo } from './pages/Pedido'
+import Catalogo from './pages/Catalogo'
+import Conteo from './pages/Conteo'
+import Caja from './pages/Caja'
+import Reportes from './pages/Reportes'
 
 export default function App() {
   const { session, perfil, cargando } = useAuth()
@@ -26,6 +31,8 @@ export default function App() {
   if (!session) return <Login />
   if (!perfil || !perfil.activo) return <Pendiente />
 
+  const gestion = perfil.rol === 'propietario' || perfil.rol === 'encargado'
+
   return (
     <Routes>
       <Route element={<Layout />}>
@@ -36,8 +43,13 @@ export default function App() {
         <Route path="cobrar/:id" element={<CreditoDetalle />} />
         <Route path="clientes" element={<Clientes />} />
         <Route path="clientes/:id" element={<ClienteDetalle />} />
-        <Route path="caja" element={<Proximamente titulo="Caja" detalle="Cobros del día por efectivo, QR y transferencia." etapa={3} />} />
-        <Route path="reportes" element={<Proximamente titulo="Reportes" detalle="Cartera, ventas y stock." etapa={3} />} />
+        {gestion && <Route path="proveedores" element={<Proveedores />} />}
+        {gestion && <Route path="proveedores/pedidos/nuevo" element={<PedidoNuevo />} />}
+        {gestion && <Route path="proveedores/pedidos/:id" element={<PedidoDetalle />} />}
+        {gestion && <Route path="caja" element={<Caja />} />}
+        {gestion && <Route path="reportes" element={<Reportes />} />}
+        {gestion && <Route path="conteo" element={<Conteo />} />}
+        {perfil.rol === 'propietario' && <Route path="catalogo" element={<Catalogo />} />}
         <Route path="usuarios" element={perfil.rol === 'propietario' ? <Usuarios /> : <Navigate to="/" />} />
         <Route path="mas" element={<Mas />} />
         <Route path="*" element={<Navigate to="/" />} />

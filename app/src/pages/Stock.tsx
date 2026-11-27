@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
+import { Link } from 'react-router-dom'
 import { formatoBs } from '../lib/format'
+import { useAuth } from '../lib/auth'
 
 type Fila = {
   variante_id: number; producto: string; color: string | null; medida: string | null
@@ -12,6 +14,7 @@ type Fila = {
 const PRESENTACION: Record<string, string> = { armado: 'Armado', para_armar: 'Para armar', no_aplica: '' }
 
 export default function Stock() {
+  const { perfil } = useAuth()
   const [buscar, setBuscar] = useState('')
   const [soloReponer, setSoloReponer] = useState(false)
 
@@ -38,7 +41,13 @@ export default function Stock() {
 
   return (
     <div>
-      <h1 className="titulo">Inventario</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="titulo">Inventario</h1>
+        <div className="flex gap-2">
+          {perfil?.rol === 'propietario' && <Link to="/catalogo" className="btn-secundario">Catálogo y precios</Link>}
+          {perfil?.rol !== 'vendedor' && <Link to="/conteo" className="btn-borde">Conteo físico</Link>}
+        </div>
+      </div>
       <p className="text-cafe/70">Qué hay, en qué color y medida, y qué falta reponer.</p>
 
       <div className="mt-4 flex flex-col gap-3 sm:flex-row">

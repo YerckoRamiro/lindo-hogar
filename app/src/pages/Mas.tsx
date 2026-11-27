@@ -4,8 +4,11 @@ import { Icono, type NombreIcono } from '../components/Iconos'
 
 const OPCIONES: { a: string; texto: string; icono: NombreIcono; roles?: Rol[] }[] = [
   { a: '/clientes', texto: 'Clientes', icono: 'clientes' },
-  { a: '/caja', texto: 'Caja', icono: 'caja' },
+  { a: '/proveedores', texto: 'Proveedores y pedidos', icono: 'proveedores', roles: ['propietario', 'encargado'] },
+  { a: '/caja', texto: 'Caja', icono: 'caja', roles: ['propietario', 'encargado'] },
   { a: '/reportes', texto: 'Reportes', icono: 'reportes', roles: ['propietario', 'encargado'] },
+  { a: '/catalogo', texto: 'Catálogo y precios', icono: 'catalogo', roles: ['propietario'] },
+  { a: '/conteo', texto: 'Conteo físico', icono: 'conteo', roles: ['propietario', 'encargado'] },
   { a: '/usuarios', texto: 'Usuarios', icono: 'usuarios', roles: ['propietario'] },
 ]
 

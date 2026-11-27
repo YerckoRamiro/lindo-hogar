@@ -12,7 +12,8 @@ const MENU_LATERAL: Item[] = [
   { a: '/cobrar', texto: 'Créditos', icono: 'cobrar' },
   { a: '/clientes', texto: 'Clientes', icono: 'clientes' },
   { a: '/stock', texto: 'Inventario', icono: 'stock' },
-  { a: '/caja', texto: 'Caja', icono: 'caja' },
+  { a: '/proveedores', texto: 'Proveedores', icono: 'proveedores', roles: ['propietario', 'encargado'] },
+  { a: '/caja', texto: 'Caja', icono: 'caja', roles: ['propietario', 'encargado'] },
   { a: '/reportes', texto: 'Reportes', icono: 'reportes', roles: ['propietario', 'encargado'] },
   { a: '/usuarios', texto: 'Usuarios', icono: 'usuarios', roles: ['propietario'] },
 ]

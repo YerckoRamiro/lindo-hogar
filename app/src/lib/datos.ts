@@ -112,3 +112,29 @@ export const ESTADO_COBRANZA: Record<string, { texto: string; clase: string }> =
   vencido: { texto: 'Atrasado', clase: 'chip-atrasado' },
   pagado: { texto: 'Pagado', clase: 'chip-al-dia' },
 }
+
+export type Proveedor = { id: number; nombre: string; contacto: string | null; telefono: string | null; nit: string | null; direccion: string | null; notas: string | null; activo: boolean }
+export function useProveedores() {
+  return useQuery({
+    queryKey: ['proveedores'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('proveedores').select('id, nombre, contacto, telefono, nit, direccion, notas, activo').order('nombre')
+      if (error) throw error
+      return data as Proveedor[]
+    },
+  })
+}
+
+export const ESTADO_PEDIDO: Record<string, { texto: string; clase: string }> = {
+  borrador: { texto: 'Borrador', clase: 'chip-por-vencer' },
+  enviado: { texto: 'Enviado', clase: 'chip-por-vencer' },
+  recibido_parcial: { texto: 'Recibido en parte', clase: 'chip-atrasado' },
+  recibido: { texto: 'Recibido', clase: 'chip-al-dia' },
+  cerrado_con_faltantes: { texto: 'Cerrado con faltantes', clase: 'chip-atrasado' },
+  cancelado: { texto: 'Cancelado', clase: 'chip-atrasado' },
+}
+export const CANALES: Record<string, string> = { whatsapp: 'WhatsApp', llamada: 'Llamada', visita: 'Visita', catalogo: 'Catálogo' }
+export const TIPO_RECLAMO: Record<string, string> = { faltante: 'Faltante', sobrante: 'Sobrante', distinto: 'Distinto a lo pedido', danado: 'Dañado' }
+export const ESTADO_RECLAMO: Record<string, string> = {
+  abierto: 'Abierto', reclamado: 'Reclamado', cambiado: 'Cambiado', descontado: 'Descontado', devuelto: 'Devuelto', aceptado: 'Aceptado',
+}

@@ -15,8 +15,15 @@ Cada versión cerrada se guarda en `docs/analisis/` como `.docx` y `.md`. El esq
 
 | Versión | Fecha | Contenido |
 | --- | --- | --- |
-| **0.2.0** | 27/11/2026 | Etapa 2: funciones de venta (contado o crédito), cobro, más plazo y anulación; pantallas Vender, Créditos y Clientes. |
+| **0.3.0** | 27/11/2026 | Etapa 3: proveedores, recepción con conteo y reclamos automáticos, deudas y pagos a proveedores, catálogo y precios, ajuste de stock, conteo físico, caja y reportes. |
+| 0.2.0 | 27/11/2026 | Etapa 2: funciones de venta (contado o crédito), cobro, más plazo y anulación; pantallas Vender, Créditos y Clientes. |
 | 0.1.0 | 27/11/2026 | Etapa 1: base de datos en Supabase (36 tablas, 6 vistas, RLS en todas), inicio de sesión con roles, 12 productos de prueba, app PWA con marca (login, inicio, inventario, usuarios). |
+
+### [Código 0.3.0] — 27/11/2026
+- Migración `0600_proveedores_y_reportes`: total del pedido automático; `recibir_pedido` (stock, costo, números de serie y un reclamo por cada diferencia: faltante, sobrante, dañado o distinto); `registrar_pago_proveedor`; `ajustar_stock` con motivo; `aprobar_conteo`; `transferir_stock`; `reporte_ventas` (ganancia y valor del inventario solo para la dueña); vista `v_caja`. Se pueden quitar ítems de un pedido en borrador.
+- Migración `0610`: si un pedido llega en varias entregas, cada una se compara con lo que falta llegar.
+- Pantallas: Proveedores (pedidos, nuevo pedido, recepción con recuento obligatorio si no cuadra, reclamos, proveedores, deudas), Catálogo y precios (productos, variantes, costos, stock), Conteo físico, Caja del día, Reportes por período.
+- Probado en PostgreSQL local: recepción 3 de 4 + 1 dañado → 2 reclamos y pedido "recibido en parte"; segunda entrega completa → "recibido" sin reclamos nuevos; pago mayor a la deuda rechazado.
 
 ### [Código 0.2.0] — 27/11/2026
 - Migración `0500_ventas_y_cobros`: `registrar_venta` en una sola transacción (stock con bloqueo, rebaja ≤ Bs 50 libre / ≤ 100 dueña, series obligatorias en productos que las llevan, límite de productos, cuotas atrasadas, a cuenta mínimo, documentos, plan y cuotas, pago a cuenta, entrega). `registrar_pago` aplica a la cuota más antigua y cierra el crédito al llegar a 0. `dar_mas_plazo` crea un plan nuevo con el saldo, sin recargo. `anular_pago` y `anular_venta` (devuelve stock y series).
