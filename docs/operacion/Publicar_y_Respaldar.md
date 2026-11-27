@@ -39,15 +39,24 @@ Sin esto, el enlace del correo de confirmación lleva a una página que no exist
 
 ## 4. Respaldo diario
 
-El archivo `.github/workflows/respaldo.yml` respalda la base todos los días a las 03:17 (hora de Bolivia), la **cifra** y la guarda 30 días en GitHub.
+**Los datos no se borran nunca:** viven en Supabase y el sistema no elimina ventas, pagos ni movimientos (solo los anula). Los respaldos son copias de emergencia:
+
+| Copia | Cuándo | Cuánto tiempo se guarda | Dónde |
+| --- | --- | --- | --- |
+| Diaria | Todos los días, 03:17 (hora de Bolivia) | 30 días | GitHub → Actions → Respaldo diario → Artifacts |
+| Mensual | El día 1 de cada mes | **Para siempre** | GitHub → Releases → "Respaldo AAAA-MM" |
+
+Todas van **cifradas** (AES-256), porque tienen datos de clientes. Recomendación extra: una vez al año, descargar la copia mensual de diciembre y guardarla también en un disco o en Google Drive.
 
 **Activarlo (una sola vez):** GitHub → repositorio → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**:
 - `SUPABASE_DB_URL`: en Supabase → **Connect** → **Session pooler** → copiar la cadena y reemplazar `[YOUR-PASSWORD]` por la contraseña de la base (Supabase → Project Settings → Database → *Reset database password* si no la recuerdas).
 - `BACKUP_PASSPHRASE`: una clave larga que inventes. **Anótala en papel**: sin ella no se puede abrir ningún respaldo.
 
-Probarlo: **Actions** → **Respaldo diario** → **Run workflow**. Al terminar, el archivo aparece en *Artifacts*.
+Probarlo: **Actions** → **Respaldo diario** → **Run workflow** (marca "Guardar también como copia permanente" para probar la mensual). Al terminar, el archivo aparece en *Artifacts* y, si marcaste la casilla, en *Releases*.
 
-**Qué incluye:** todas las tablas del sistema (`public`) y los usuarios (`auth`). **No incluye** las fotos de Storage.
+**Qué incluye:** todas las tablas del sistema (`public`) y los usuarios (`auth`). **No incluye** las fotos de Storage (fotos de productos y de documentos de clientes); los documentos en papel siguen archivados en la tienda.
+
+**Espacio:** el plan gratis de Supabase tiene 500 MB de base de datos. Una tienda de este tamaño usa pocos MB por año, así que alcanza para muchos años; en Supabase → Reports → Database se ve cuánto se usa. Si algún día se acerca al límite, se pasa al plan Pro sin perder nada.
 
 ### Restaurar un respaldo
 

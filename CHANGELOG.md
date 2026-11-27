@@ -27,7 +27,7 @@ Cada versión cerrada se guarda en `docs/analisis/` como `.docx` y `.md`. El esq
 - **Recibos** de abono, a cuenta y apartado, con monto en letras ("… 00/100 Bolivianos") y saldo después del pago. **Nota de venta** con rebaja y N° de factura del talonario.
 - Botones para imprimir en Vender, Ventas, Créditos y Apartados. Se imprime o guarda como PDF desde el navegador del celular o la PC.
 - **Configuración** (dueña): datos de la tienda, texto del contrato y límites (rebajas, a cuenta mínimo, productos a crédito, horas de cambio, días de apartado).
-- **Respaldo diario** con GitHub Actions: pg_dump 17, cifrado AES-256, guardado 30 días.
+- **Respaldo** con GitHub Actions: pg_dump 17, cifrado AES-256. Copia diaria guardada 30 días y copia mensual (día 1) guardada para siempre en Releases.
 - `app/public/_redirects` y guía `docs/operacion/Publicar_y_Respaldar.md` (Cloudflare Pages, URLs de Supabase Auth, instalar la app, restaurar un respaldo).
 
 ### [Código 0.4.0] — 27/11/2026

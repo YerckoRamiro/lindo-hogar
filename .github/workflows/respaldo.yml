@@ -1,6 +1,7 @@
 # Respaldo diario de la base de datos de Lindo Hogar.
 # El archivo se cifra (AES-256) antes de guardarse, porque contiene datos de clientes.
-# Se guarda 30 días en Actions → Respaldo diario → (ejecución) → Artifacts.
+# Copia diaria: se guarda 30 días en Actions → Respaldo diario → (ejecución) → Artifacts.
+# Copia mensual (día 1 de cada mes): se guarda PARA SIEMPRE en Releases → "Respaldo AAAA-MM".
 # Secretos necesarios (Settings → Secrets and variables → Actions):
 #   SUPABASE_DB_URL     cadena de conexión "Session pooler" de Supabase (con la contraseña)
 #   BACKUP_PASSPHRASE   clave para cifrar/descifrar el respaldo (guárdala en un lugar seguro)
@@ -9,10 +10,15 @@ name: Respaldo diario
 on:
   schedule:
     - cron: '17 7 * * *'   # 03:17 en Bolivia (UTC−4)
-  workflow_dispatch: {}      # botón "Run workflow" para hacerlo a mano
+  workflow_dispatch:         # botón "Run workflow" para hacerlo a mano
+    inputs:
+      permanente:
+        description: 'Guardar también como copia permanente (Releases)'
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write   # necesario para crear la copia permanente en Releases
 
 jobs:
   respaldo:
@@ -43,6 +49,8 @@ jobs:
           rm -f "$f.dump"
           ls -lh "$f.dump.gpg"
           echo "ARCHIVO=$f" >> "$GITHUB_ENV"
+          echo "DIA=$(TZ=America/La_Paz date +%d)" >> "$GITHUB_ENV"
+          echo "MES=$(TZ=America/La_Paz date +%Y-%m)" >> "$GITHUB_ENV"
 
       - name: Guardar el respaldo (30 días)
         uses: actions/upload-artifact@v4
@@ -51,3 +59,17 @@ jobs:
           path: ${{ env.ARCHIVO }}.dump.gpg
           retention-days: 30
           if-no-files-found: error
+
+      - name: Copia permanente del mes (día 1, o a mano)
+        if: env.DIA == '01' || inputs.permanente == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="respaldo-$MES"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" "$ARCHIVO.dump.gpg" --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" "$ARCHIVO.dump.gpg" --repo "$GITHUB_REPOSITORY" \
+              --title "Respaldo $MES" --notes "Copia permanente y cifrada de la base de datos. Se abre con la BACKUP_PASSPHRASE."
+          fi
