@@ -60,7 +60,7 @@ export default function Reportes() {
           </div>
 
           <h2 className="mt-6 mb-2 text-sm font-extrabold uppercase tracking-widest text-cafe/70">Lo más vendido</h2>
-          <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-arena">
+          <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-arena">
             <table className="w-full text-sm">
               <thead className="bg-crema text-xs font-extrabold uppercase tracking-widest"><tr><th className="p-2 text-left">Producto</th><th className="p-2">Unidades</th><th className="p-2 text-right">Monto</th></tr></thead>
               <tbody className="divide-y divide-arena">

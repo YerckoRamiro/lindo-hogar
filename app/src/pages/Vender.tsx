@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
-import { formatoBs, formatoFecha } from '../lib/format'
+import { formatoBs, formatoFecha, normalizar } from '../lib/format'
 import {
   MEDIOS, MODALIDADES, hoyISO, mensajeError, primeraCuotaSugerida, useConfig, useHistorial, useProductosVenta,
   type Cliente, type MedioPago, type Modalidad, type ProductoVenta,
@@ -49,9 +49,9 @@ export default function Vender() {
   const financiado = Math.max(total - aCuentaNum, 0)
 
   const resultados = useMemo(() => {
-    const q = buscar.trim().toLowerCase()
+    const q = normalizar(buscar.trim())
     if (q.length < 2) return []
-    return productos.filter((p) => `${p.producto} ${p.detalle}`.toLowerCase().includes(q)).slice(0, 8)
+    return productos.filter((p) => normalizar(`${p.producto} ${p.detalle}`).includes(q)).slice(0, 8)
   }, [buscar, productos])
 
   // Números de serie disponibles de los productos que los llevan (N6)

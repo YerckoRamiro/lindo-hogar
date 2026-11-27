@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
-import { formatoBs, formatoFecha } from '../lib/format'
+import { formatoBs, formatoFecha, normalizar } from '../lib/format'
 import {
   ESTADO_COBRANZA, MEDIOS, MODALIDADES, enlaceWhatsApp, mensajeError, primeraCuotaSugerida,
   type MedioPago, type Modalidad,
@@ -30,10 +30,10 @@ export default function Cobrar() {
   })
   const cuenta = (f: (r: FilaCartera) => boolean) => data.filter(f).length
   const esAtraso = (r: FilaCartera) => r.estado_cobranza === 'con_atraso' || r.estado_cobranza === 'vencido'
-  const t = q.trim().toLowerCase()
+  const t = normalizar(q.trim())
   const filas = data.filter((r) =>
     (filtro === 'todos' || (filtro === 'atrasados' ? esAtraso(r) : r.estado_cobranza === filtro)) &&
-    (!t || `${r.nombre} ${r.celular} ${r.numero_contrato}`.toLowerCase().includes(t)))
+    (!t || normalizar(`${r.nombre} ${r.celular} ${r.numero_contrato}`).includes(t)))
 
   const pestanas = [
     { k: 'todos', t: 'Todos', n: data.length },
@@ -57,7 +57,7 @@ export default function Cobrar() {
       <input className="campo mt-3" placeholder="Buscar cliente, celular o N° de contrato…" value={q} onChange={(e) => setQ(e.target.value)} />
       {isLoading && <p className="mt-4">Cargando…</p>}
 
-      <div className="mt-4 hidden overflow-hidden rounded-2xl bg-white ring-1 ring-arena md:block">
+      <div className="mt-4 hidden overflow-x-auto rounded-2xl bg-white ring-1 ring-arena md:block">
         <table className="w-full text-left">
           <thead className="bg-crema text-xs font-extrabold uppercase tracking-widest text-cafe/80">
             <tr><th className="p-3">Cliente</th><th className="p-3">Contrato</th><th className="p-3 text-right">Saldo</th><th className="p-3">Próxima cuota</th><th className="p-3">Estado</th></tr>
@@ -135,7 +135,7 @@ export function CreditoDetalle() {
       const { error } = await supabase.rpc('anular_pago', { p_pago_id: pago, p_motivo: motivo })
       if (error) throw error
     },
-    onSuccess: refrescar,
+    onSuccess: () => { setRecibo(null); refrescar() },
   })
 
   if (!data) return <p>Cargando…</p>
@@ -194,7 +194,7 @@ export function CreditoDetalle() {
       )}
 
       <h2 className="mt-6 mb-2 font-extrabold text-verde">Cuotas</h2>
-      <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-arena">
+      <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-arena">
         <table className="w-full text-sm">
           <thead className="bg-crema text-xs font-extrabold uppercase tracking-widest"><tr><th className="p-2 text-left">N°</th><th className="p-2 text-left">Vence</th><th className="p-2 text-right">Monto</th><th className="p-2 text-right">Pagado</th><th className="p-2">Estado</th></tr></thead>
           <tbody className="divide-y divide-arena">
@@ -202,7 +202,7 @@ export function CreditoDetalle() {
               <tr key={q.cuota_id}>
                 <td className="p-2">{q.numero}</td><td className="p-2">{fecha(q.fecha_vencimiento)}</td>
                 <td className="p-2 text-right">{formatoBs(q.monto)}</td><td className="p-2 text-right">{formatoBs(q.pagado)}</td>
-                <td className="p-2 text-center"><span className={q.estado === 'pagada' ? 'chip-al-dia' : q.estado === 'atrasada' ? 'chip-atrasado' : 'chip-por-vencer'}>{q.estado === 'pagada' ? 'Pagada' : q.estado === 'atrasada' ? 'Atrasada' : 'Pendiente'}</span></td>
+                <td className="p-2 text-center"><span className={q.estado === 'pagada' ? 'chip-al-dia' : q.estado === 'atrasada' ? 'chip-atrasado' : 'chip-por-vencer'}>{q.estado === 'pagada' ? 'Pagada' : q.estado === 'atrasada' ? 'Atrasada' : Number(q.pagado) > 0 ? 'Pagada en parte' : 'Pendiente'}</span></td>
               </tr>
             ))}
           </tbody>
@@ -257,11 +257,17 @@ function MasPlazo({ creditoId, saldo, onListo }: { creditoId: number; saldo: num
       <h2 className="mb-1 font-extrabold text-verde">Dar más plazo</h2>
       <p className="mb-3 text-sm">El saldo pendiente de {formatoBs(saldo)} se reparte en cuotas nuevas, sin recargo.</p>
       <div className="grid gap-3 sm:grid-cols-3">
-        <select className="campo" value={modalidad} onChange={(e) => { const m = e.target.value as Modalidad; setModalidad(m); setPrimera(primeraCuotaSugerida(m)) }}>
-          {Object.entries(MODALIDADES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-        </select>
-        <input type="number" min={1} className="campo" value={cuotas} onChange={(e) => setCuotas(Math.max(1, Number(e.target.value) || 1))} />
-        <input type="date" className="campo" value={primera} onChange={(e) => setPrimera(e.target.value)} />
+        <label className="etiqueta">Modalidad
+          <select className="campo mt-1 font-normal" value={modalidad} onChange={(e) => { const m = e.target.value as Modalidad; setModalidad(m); setPrimera(primeraCuotaSugerida(m)) }}>
+            {Object.entries(MODALIDADES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+        </label>
+        <label className="etiqueta">N° de cuotas
+          <input type="number" min={1} className="campo mt-1 font-normal" value={cuotas} onChange={(e) => setCuotas(Math.max(1, Number(e.target.value) || 1))} />
+        </label>
+        <label className="etiqueta">Primera cuota
+          <input type="date" className="campo mt-1 font-normal" value={primera} onChange={(e) => setPrimera(e.target.value)} />
+        </label>
         <input className="campo sm:col-span-3" placeholder="Motivo (obligatorio)" value={motivo} onChange={(e) => setMotivo(e.target.value)} />
       </div>
       <p className="mt-2 text-sm">{cuotas} cuota(s) de aprox. {formatoBs(Math.trunc(saldo / cuotas))}</p>

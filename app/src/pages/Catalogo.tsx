@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
-import { formatoBs } from '../lib/format'
+import { formatoBs, normalizar } from '../lib/format'
 import { mensajeError, useProveedores } from '../lib/datos'
 
 type Variante = { id: number; sku: string; color: string | null; medida: string | null; material: string | null; presentacion: string; precio_contado: number; precio_credito: number; a_cuenta_sugerida: number | null; stock_minimo: number; activo: boolean }
@@ -31,8 +31,8 @@ export default function Catalogo() {
       }
     },
   })
-  const t = q.trim().toLowerCase()
-  const productos = (data?.productos ?? []).filter((p) => !t || p.nombre.toLowerCase().includes(t))
+  const t = normalizar(q.trim())
+  const productos = (data?.productos ?? []).filter((p) => !t || normalizar(p.nombre).includes(t))
 
   return (
     <div>

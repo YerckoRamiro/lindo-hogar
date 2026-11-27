@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { Link } from 'react-router-dom'
-import { formatoBs } from '../lib/format'
+import { formatoBs, normalizar } from '../lib/format'
 import { useAuth } from '../lib/auth'
 
 type Fila = {
@@ -33,10 +33,10 @@ export default function Stock() {
   })
 
   const filas = useMemo(() => {
-    const q = buscar.trim().toLowerCase()
+    const q = normalizar(buscar.trim())
     return data.filter((f) =>
       (!soloReponer || f.disponible <= f.stock_minimo) &&
-      (!q || [f.producto, f.color, f.medida, f.material].join(' ').toLowerCase().includes(q)))
+      (!q || normalizar([f.producto, f.color, f.medida, f.material].join(' ')).includes(q)))
   }, [data, buscar, soloReponer])
 
   return (
@@ -62,7 +62,7 @@ export default function Stock() {
       {isLoading && <p className="mt-4 text-cafe/70">Cargando…</p>}
 
       {/* Tabla (computadora) */}
-      <div className="mt-4 hidden overflow-hidden rounded-2xl bg-white ring-1 ring-arena md:block">
+      <div className="mt-4 hidden overflow-x-auto rounded-2xl bg-white ring-1 ring-arena md:block">
         <table className="w-full text-left">
           <thead className="bg-crema text-xs font-extrabold uppercase tracking-widest text-cafe/80">
             <tr><th className="p-3">Producto</th><th className="p-3">Características</th><th className="p-3 text-right">Contado</th><th className="p-3 text-right">Crédito</th><th className="p-3 text-center">Disponible</th><th className="p-3">Estado</th></tr>

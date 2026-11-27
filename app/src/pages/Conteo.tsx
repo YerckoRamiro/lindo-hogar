@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
-import { formatoFecha } from '../lib/format'
+import { formatoFecha, normalizar } from '../lib/format'
 import { mensajeError } from '../lib/datos'
 
 /** Conteo físico guiado: el encargado cuenta, la dueña aprueba y el stock se ajusta. */
@@ -85,8 +85,8 @@ function NuevoConteo({ onListo, onCancelar }: { onListo: () => void; onCancelar:
     queryKey: ['stock-conteo'],
     queryFn: async () => ((await supabase.from('v_stock').select('variante_id, producto, color, medida, en_tienda, en_depositos').order('producto')).data ?? []) as any[],
   })
-  const t = q.trim().toLowerCase()
-  const filas = useMemo(() => data.filter((r) => !t || `${r.producto} ${r.color ?? ''} ${r.medida ?? ''}`.toLowerCase().includes(t)), [data, t])
+  const t = normalizar(q.trim())
+  const filas = useMemo(() => data.filter((r) => !t || normalizar(`${r.producto} ${r.color ?? ''} ${r.medida ?? ''}`).includes(t)), [data, t])
   const llenos = data.filter((r) => contado[r.variante_id] !== undefined && contado[r.variante_id] !== '')
   const guardar = useMutation({
     mutationFn: async () => {

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { COLUMNAS_CLIENTE, type Cliente } from '../lib/datos'
+import { normalizar } from '../lib/format'
 import { ClienteForm } from './ClienteForm'
 
 /** Busca un cliente por nombre o CI, o lo registra en el momento. */
@@ -13,9 +14,9 @@ export function BuscarCliente({ onElegir }: { onElegir: (c: Cliente) => void }) 
     queryKey: ['buscar-cliente', texto],
     enabled: texto.length >= 2,
     queryFn: async () => {
-      const like = `%${texto.replace(/[%,()]/g, '')}%`
+      // Sin tildes: "jose" encuentra a "José" (columna clientes.busqueda, migración 0900)
       const { data, error } = await supabase.from('clientes').select(COLUMNAS_CLIENTE)
-        .or(`nombre.ilike.${like},ci.ilike.${like},celular.ilike.${like}`).order('nombre').limit(8)
+        .ilike('busqueda', `%${normalizar(texto).replace(/[%_]/g, '')}%`).order('nombre').limit(8)
       if (error) throw error
       return data as Cliente[]
     },

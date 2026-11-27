@@ -20,6 +20,7 @@ export default function Apartados() {
   const [nuevo, setNuevo] = useState(false)
   const [ver, setVer] = useState<'vigentes' | 'todos'>('vigentes')
   const [abierto, setAbierto] = useState<number | null>(null)
+  const [listo, setListo] = useState<{ venta_id: number; numero: number } | null>(null)
   const qc = useQueryClient()
   const { data = [], isLoading } = useQuery({
     queryKey: ['apartados'],
@@ -32,7 +33,7 @@ export default function Apartados() {
   const filas = data.filter((a) => ver === 'todos' || a.estado === 'activo' || a.estado === 'vencido')
   const refrescar = () => ['apartados', 'stock', 'productos-venta', 'resumen-inicio', 'caja'].forEach((k) => qc.invalidateQueries({ queryKey: [k] }))
 
-  if (nuevo) return <NuevoApartado onListo={() => { setNuevo(false); refrescar() }} onCancelar={() => setNuevo(false)} />
+  if (nuevo) return <NuevoApartado onListo={(id) => { setNuevo(false); setAbierto(id); refrescar() }} onCancelar={() => setNuevo(false)} />
 
   return (
     <div>
@@ -41,6 +42,11 @@ export default function Apartados() {
         <button className="btn-principal" onClick={() => setNuevo(true)}>+ Apartar producto</button>
       </div>
       <p className="text-cafe/70">El producto queda reservado hasta completar el pago. Al completarlo se convierte en venta al contado.</p>
+      {listo && (
+        <p className="mt-3 rounded-xl bg-neblina px-3 py-2 font-bold text-verde">
+          Apartado completado: <Link className="underline" to={`/ventas/${listo.venta_id}`}>Venta N° {listo.numero}</Link> · <Link className="underline" to={`/imprimir/venta/${listo.venta_id}`}>Nota de venta</Link>
+        </p>
+      )}
       <div className="mt-4 flex gap-2">
         {(['vigentes', 'todos'] as const).map((k) => <button key={k} onClick={() => setVer(k)} className={`rounded-full px-4 py-1.5 text-sm font-bold ring-1 ${ver === k ? 'bg-verde text-white ring-verde' : 'bg-white ring-arena'}`}>{k === 'vigentes' ? 'Vigentes' : 'Todos'}</button>)}
       </div>
@@ -52,7 +58,7 @@ export default function Apartados() {
               <span><b className="text-verde">Apartado N° {a.numero}</b> · {a.nombre}<span className="block text-sm">Total {formatoBs(a.total)} · Vence {fecha(a.fecha_limite)}</span></span>
               <span className="flex items-center gap-2">{a.saldo > 0 && ['activo', 'vencido'].includes(a.estado) && <b className="text-terracota">Falta {formatoBs(a.saldo)}</b>}<span className={ESTADO[a.estado].c}>{ESTADO[a.estado].t}</span></span>
             </button>
-            {abierto === a.id && <DetalleApartado a={a} onCambio={refrescar} />}
+            {abierto === a.id && <DetalleApartado a={a} onCambio={refrescar} onCompletado={(r) => { setAbierto(null); setListo(r) }} />}
           </li>
         ))}
         {!isLoading && filas.length === 0 && <li className="text-cafe/70">No hay apartados.</li>}
@@ -61,7 +67,7 @@ export default function Apartados() {
   )
 }
 
-function DetalleApartado({ a, onCambio }: { a: Fila; onCambio: () => void }) {
+function DetalleApartado({ a, onCambio, onCompletado }: { a: Fila; onCambio: () => void; onCompletado: (r: { venta_id: number; numero: number }) => void }) {
   const { perfil } = useAuth()
   const puedeCancelar = perfil?.rol === 'propietario' || perfil?.rol === 'encargado'
   const vigente = a.estado === 'activo' || a.estado === 'vencido'
@@ -79,14 +85,15 @@ function DetalleApartado({ a, onCambio }: { a: Fila; onCambio: () => void }) {
       return { items: (it.data ?? []) as any[], pagos: (pg.data ?? []) as any[] }
     },
   })
-  const fin = () => { onCambio(); setMonto('') }
+  const qc = useQueryClient()
+  const fin = () => { qc.invalidateQueries({ queryKey: ['apartado', a.id] }); onCambio(); setMonto('') }
   const abonar = useMutation({
     mutationFn: async () => { const { data, error } = await supabase.rpc('abonar_apartado', { p_apartado_id: a.id, p_monto: Number(monto), p_medio_pago: medio }); if (error) throw error; return data as any },
     onSuccess: (r) => { setAviso(`Recibo N° ${r.recibo} · falta ${formatoBs(r.saldo)}`); fin() },
   })
   const completar = useMutation({
     mutationFn: async () => { const { data, error } = await supabase.rpc('completar_apartado', { p_apartado_id: a.id, p_medio_pago: medio, p_series: series }); if (error) throw error; return data as any },
-    onSuccess: fin,
+    onSuccess: (r) => { fin(); onCompletado({ venta_id: r.venta_id, numero: r.numero }) },
   })
   const cancelar = useMutation({
     mutationFn: async (motivo: string) => { const { error } = await supabase.rpc('cancelar_apartado', { p_apartado_id: a.id, p_motivo: motivo }); if (error) throw error },
@@ -129,13 +136,12 @@ function DetalleApartado({ a, onCambio }: { a: Fila; onCambio: () => void }) {
           </div>
         </>
       )}
-      {completar.data && <p className="mt-2 rounded-xl bg-neblina px-3 py-2 text-sm font-bold text-verde">Listo: <Link className="underline" to={`/ventas/${completar.data.venta_id}`}>Venta N° {completar.data.numero}</Link></p>}
       {error && <p className="mt-2 text-sm font-bold text-[#A3262A]">{mensajeError(error)}</p>}
     </div>
   )
 }
 
-function NuevoApartado({ onListo, onCancelar }: { onListo: () => void; onCancelar: () => void }) {
+function NuevoApartado({ onListo, onCancelar }: { onListo: (id: number) => void; onCancelar: () => void }) {
   const { perfil } = useAuth()
   const { data: cfg } = useConfig()
   const rebajaFija = Number(cfg?.rebaja_fija_bs ?? 50)
@@ -150,9 +156,9 @@ function NuevoApartado({ onListo, onCancelar }: { onListo: () => void; onCancela
       const p = { cliente_id: cliente!.id, adelanto: Number(adelanto), medio_pago: medio, items: lineas.map((l) => ({ variante_id: l.p.id, cantidad: l.cantidad, precio_unitario: l.p.precio_contado - l.rebaja })) }
       const { data, error } = await supabase.rpc('crear_apartado', { p })
       if (error) throw error
-      return data
+      return data as { apartado_id: number }
     },
-    onSuccess: onListo,
+    onSuccess: (r) => onListo(r.apartado_id),
   })
   const problemas: string[] = []
   if (!cliente) problemas.push('Elige el cliente.')

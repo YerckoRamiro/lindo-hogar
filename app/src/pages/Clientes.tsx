@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
-import { formatoBs, formatoFecha } from '../lib/format'
+import { formatoBs, formatoFecha, normalizar } from '../lib/format'
 import { COLUMNAS_CLIENTE, ESTADO_COBRANZA, useHistorial, type Cliente } from '../lib/datos'
 import { ClienteForm } from '../components/ClienteForm'
 
@@ -19,8 +19,8 @@ export default function Clientes() {
       return data as Cliente[]
     },
   })
-  const t = q.trim().toLowerCase()
-  const filas = data.filter((c) => !t || `${c.nombre} ${c.ci} ${c.celular}`.toLowerCase().includes(t))
+  const t = normalizar(q.trim())
+  const filas = data.filter((c) => !t || normalizar(`${c.nombre} ${c.ci} ${c.celular}`).includes(t))
 
   if (nuevo) {
     return (

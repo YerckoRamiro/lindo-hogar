@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
-import { formatoBs, formatoFecha } from '../lib/format'
+import { formatoBs, formatoFecha, normalizar } from '../lib/format'
 import { CANALES, ESTADO_PEDIDO, MEDIOS, hoyISO, mensajeError, useProductosVenta, useProveedores, type MedioPago, type ProductoVenta } from '../lib/datos'
 import { Reclamos } from './Proveedores'
 
@@ -23,8 +23,8 @@ export function PedidoNuevo() {
   const [lineas, setLineas] = useState<LineaNueva[]>([])
 
   const resultados = useMemo(() => {
-    const q = buscar.trim().toLowerCase()
-    return q.length < 2 ? [] : productos.filter((p) => `${p.producto} ${p.detalle}`.toLowerCase().includes(q)).slice(0, 8)
+    const q = normalizar(buscar.trim())
+    return q.length < 2 ? [] : productos.filter((p) => normalizar(`${p.producto} ${p.detalle}`).includes(q)).slice(0, 8)
   }, [buscar, productos])
   const total = lineas.reduce((s, l) => s + l.cantidad * Number(l.costo || 0), 0)
   const cambiar = (i: number, c: Partial<LineaNueva>) => setLineas(lineas.map((l, j) => (j === i ? { ...l, ...c } : l)))
@@ -178,7 +178,7 @@ export function PedidoDetalle() {
       </div>
       {actualizar.error && <p className="text-sm font-bold text-[#A3262A]">{mensajeError(actualizar.error)}</p>}
 
-      <section className="overflow-hidden rounded-2xl bg-white ring-1 ring-arena">
+      <section className="overflow-x-auto rounded-2xl bg-white ring-1 ring-arena">
         <table className="w-full text-sm">
           <thead className="bg-crema text-xs font-extrabold uppercase tracking-widest"><tr><th className="p-2 text-left">Producto</th><th className="p-2">Pedido</th><th className="p-2">Recibido</th><th className="p-2 text-right">Costo c/u</th><th className="p-2 text-right">Subtotal</th><th /></tr></thead>
           <tbody className="divide-y divide-arena">

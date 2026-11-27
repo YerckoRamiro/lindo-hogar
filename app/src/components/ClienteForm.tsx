@@ -36,11 +36,10 @@ export function ClienteForm({ inicial, onGuardado, onCancelar }: Props) {
   }
 
   const C = (k: keyof typeof VACIO, texto: string, extra: { req?: boolean; tipo?: string; ph?: string } = {}) => (
-    <div>
-      <label className="etiqueta">{texto}{extra.req && ' *'}</label>
-      <input className="campo" type={extra.tipo ?? 'text'} required={extra.req} placeholder={extra.ph}
+    <label className="etiqueta">{texto}{extra.req && ' *'}
+      <input className="campo mt-1 font-normal" type={extra.tipo ?? 'text'} required={extra.req} placeholder={extra.ph}
         value={String((f as Record<string, unknown>)[k] ?? '')} onChange={set(k)} />
-    </div>
+    </label>
   )
 
   return (
@@ -67,10 +66,9 @@ export function ClienteForm({ inicial, onGuardado, onCancelar }: Props) {
         {C('empleador_telefono', 'Teléfono del empleador', { tipo: 'tel' })}
         {C('empleador_direccion', 'Dirección del empleador')}
       </fieldset>
-      <div>
-        <label className="etiqueta">Notas</label>
-        <textarea className="campo" rows={2} value={String(f.notas ?? '')} onChange={set('notas')} />
-      </div>
+      <label className="etiqueta">Notas
+        <textarea className="campo mt-1 font-normal" rows={2} value={String(f.notas ?? '')} onChange={set('notas')} />
+      </label>
       <label className={`flex items-center gap-2 font-bold ${puedeMarcarFijo ? 'text-verde' : 'text-cafe/50'}`}>
         <input type="checkbox" className="h-5 w-5 accent-terracota" disabled={!puedeMarcarFijo}
           checked={!!f.es_cliente_fijo} onChange={(e) => setF({ ...f, es_cliente_fijo: e.target.checked })} />

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
-import { formatoBs } from '../lib/format'
+import { formatoBs, normalizar } from '../lib/format'
 import { useProductosVenta, type ProductoVenta } from '../lib/datos'
 
 /** Buscador de productos con stock disponible. */
@@ -9,8 +9,8 @@ export function ElegirProducto({ onElegir, precio = 'contado' }: { onElegir: (p:
   const { data: productos = [] } = useProductosVenta()
   const [q, setQ] = useState('')
   const res = useMemo(() => {
-    const t = q.trim().toLowerCase()
-    return t.length < 2 ? [] : productos.filter((p) => `${p.producto} ${p.detalle}`.toLowerCase().includes(t)).slice(0, 8)
+    const t = normalizar(q.trim())
+    return t.length < 2 ? [] : productos.filter((p) => normalizar(`${p.producto} ${p.detalle}`).includes(t)).slice(0, 8)
   }, [q, productos])
   return (
     <div>

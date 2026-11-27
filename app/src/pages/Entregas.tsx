@@ -60,7 +60,11 @@ export default function Entregas() {
                   {e.estado === 'pendiente' && <button className="btn-secundario" onClick={() => cambiar.mutate({ id: e.id, cambios: { estado: 'en_camino' } })}>Salió a entregar</button>}
                   <button className="btn-principal" onClick={() => { const r = window.prompt('¿Quién recibió?', c?.nombre ?? ''); if (r !== null) cambiar.mutate({ id: e.id, cambios: { estado: 'entregado', entregado_en: new Date().toISOString(), recibido_por: r || null } }) }}>Entregado</button>
                   {c?.celular && <a className="btn-borde" target="_blank" rel="noreferrer" href={enlaceWhatsApp(c.celular, `Hola ${c.nombre}, le saludamos de Lindo Hogar. Estamos en camino con su pedido a ${e.direccion}.`)}>Avisar por WhatsApp</a>}
-                  <button className="text-sm font-bold text-terracota" onClick={() => { const f = window.prompt('Nueva fecha (aaaa-mm-dd)', e.fecha_programada); if (f && /^\d{4}-\d{2}-\d{2}$/.test(f)) cambiar.mutate({ id: e.id, cambios: { fecha_programada: f } }) }}>Cambiar fecha</button>
+                  {/* Calendario en vez de escribir la fecha a mano (revisión 27/11/2026) */}
+                  <label className="flex items-center gap-2 text-sm font-bold text-terracota">Cambiar fecha
+                    <input type="date" className="campo w-auto py-1.5 font-normal" value={e.fecha_programada}
+                      onChange={(ev) => ev.target.value && cambiar.mutate({ id: e.id, cambios: { fecha_programada: ev.target.value } })} />
+                  </label>
                 </div>
               )}
             </li>

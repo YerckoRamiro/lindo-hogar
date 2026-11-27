@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
-import { formatoBs, formatoFecha } from '../lib/format'
+import { formatoBs, formatoFecha, normalizar } from '../lib/format'
 import { MEDIOS, hoyISO, mensajeError, sumarDias, useConfig, type MedioPago, type ProductoVenta } from '../lib/datos'
 import { ElegirProducto, ElegirSeries } from '../components/ElegirProducto'
 
@@ -22,8 +22,8 @@ export default function Ventas() {
       return data as any[]
     },
   })
-  const t = q.trim().toLowerCase()
-  const filas = data.filter((v) => !t || `${v.numero} ${v.clientes?.nombre ?? ''}`.toLowerCase().includes(t))
+  const t = normalizar(q.trim())
+  const filas = data.filter((v) => !t || normalizar(`${v.numero} ${v.clientes?.nombre ?? ''}`).includes(t))
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -123,7 +123,7 @@ export function VentaDetalle() {
       {activa && !dentroPlazo && !esDuena && <p className="text-sm text-dorado-oscuro">Pasaron más de {cfg?.horas_cambio ?? 24} horas: el cambio solo lo autoriza la dueña.</p>}
       {anular.error && <p className="text-sm font-bold text-[#A3262A]">{mensajeError(anular.error)}</p>}
 
-      <section className="overflow-hidden rounded-2xl bg-white ring-1 ring-arena">
+      <section className="overflow-x-auto rounded-2xl bg-white ring-1 ring-arena">
         <table className="w-full text-sm">
           <thead className="bg-crema text-xs font-extrabold uppercase tracking-widest"><tr><th className="p-2 text-left">Producto</th><th className="p-2">Cant.</th><th className="p-2 text-right">Precio</th><th className="p-2 text-right">Subtotal</th></tr></thead>
           <tbody className="divide-y divide-arena">
