@@ -4,7 +4,7 @@ Contexto del proyecto para quien programe con IA (Claude Code u otro asistente).
 
 | Qué | Versión vigente | Dónde |
 | --- | --- | --- |
-| Código | **0.2.0** (etapa 2) | `app/`, `supabase/` |
+| Código | **0.4.0** (etapa 4) | `app/`, `supabase/` |
 | Análisis de requerimientos | **3.1** (27/11/2026) | `docs/analisis/Analisis_Requerimientos_v3.1.md` · vivo: https://claude.ai/artifact/5vux7Dj4pfnHgYQ5LPCcbN |
 | Diseño del sistema (diagramas) | **1.2** | `docs/diseno/Diseno_Sistema_v1.2.md` · vivo: https://claude.ai/artifact/NXQYoCkwFxMBts44KdMYCL |
 | Esquema SQL | **3.0** (36 tablas, probado en PostgreSQL 16) | `db/schema_v3.0.sql` |
