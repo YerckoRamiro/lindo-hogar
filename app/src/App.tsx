@@ -4,6 +4,7 @@ import { Layout } from './components/Layout'
 import { Simbolo } from './components/Logo'
 import Login from './pages/Login'
 import Pendiente from './pages/Pendiente'
+import NuevaClave from './pages/NuevaClave'
 import Inicio from './pages/Inicio'
 import Stock from './pages/Stock'
 import Usuarios from './pages/Usuarios'
@@ -24,7 +25,7 @@ import Configuracion from './pages/Configuracion'
 import { Contrato, NotaVenta, ReciboApartado, ReciboCredito } from './pages/Imprimir'
 
 export default function App() {
-  const { session, perfil, cargando } = useAuth()
+  const { session, perfil, cargando, recuperando } = useAuth()
 
   if (cargando) {
     return (
@@ -34,6 +35,7 @@ export default function App() {
     )
   }
   if (!session) return <Login />
+  if (recuperando) return <NuevaClave />
   if (!perfil || !perfil.activo) return <Pendiente />
 
   const gestion = perfil.rol === 'propietario' || perfil.rol === 'encargado'

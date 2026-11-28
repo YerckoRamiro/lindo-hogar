@@ -15,12 +15,20 @@ Cada versión cerrada se guarda en `docs/analisis/` como `.docx` y `.md`. El esq
 
 | Versión | Fecha | Contenido |
 | --- | --- | --- |
-| **1.0.1** | 27/11/2026 | Revisión en el navegador de la app publicada: búsqueda sin tildes, arreglos en Apartados, Entregas, Créditos y en el celular. |
+| **1.0.2** | 27/11/2026 | Segunda revisión: permisos por rol y reglas probados; "Olvidé mi contraseña"; cerrar pedido con faltantes ajusta la deuda; mensajes de error claros. |
+| 1.0.1 | 27/11/2026 | Revisión en el navegador de la app publicada: búsqueda sin tildes, arreglos en Apartados, Entregas, Créditos y en el celular. |
 | 1.0.0 | 27/11/2026 | Etapa 5 (MVP completo): contrato con el formato de la tienda, recibos y nota de venta imprimibles en PDF, montos en letras, página de Configuración, respaldo diario cifrado, preparación para Cloudflare Pages. |
 | 0.4.0 | 27/11/2026 | Etapa 4: apartados, entregas a domicilio, cambios de producto, historial de ventas con anulación, avisos en Inicio. |
 | 0.3.0 | 27/11/2026 | Etapa 3: proveedores, recepción con conteo y reclamos automáticos, deudas y pagos a proveedores, catálogo y precios, ajuste de stock, conteo físico, caja y reportes. |
 | 0.2.0 | 27/11/2026 | Etapa 2: funciones de venta (contado o crédito), cobro, más plazo y anulación; pantallas Vender, Créditos y Clientes. |
 | 0.1.0 | 27/11/2026 | Etapa 1: base de datos en Supabase (36 tablas, 6 vistas, RLS en todas), inicio de sesión con roles, 12 productos de prueba, app PWA con marca (login, inicio, inventario, usuarios). |
+
+### [Código 1.0.2] — 27/11/2026 · Segunda revisión
+Probado con usuarios simulados de cada rol (dentro de transacciones que se deshacen, sin dejar datos): registro de cuenta nueva (queda vendedor pendiente), dueña, encargado, vendedor, cuenta pendiente y acceso anónimo. 50 comprobaciones; todas las reglas bloquean lo que deben: rebaja > Bs 100, rebaja > Bs 50 sin la dueña, segundo producto a crédito, cliente con cuota atrasada, a cuenta < Bs 500 (encargado), sin documentos, serie inexistente, sin stock, abono mayor al saldo o negativo; el vendedor no ve costos, no aprueba créditos, no anula, no cambia precios, stock, configuración ni su propio rol; el encargado no ve ganancia ni valor del inventario. En el navegador: cancelar apartado (libera el stock), recibo de apartado, editar cliente, configuración, reportes por fechas, menú de computadora, app instalable.
+- **Olvidé mi contraseña:** en la pantalla de ingreso; llega un enlace al correo y se crea la contraseña nueva (pantalla `NuevaClave`). Ya no hace falta que la dueña la restablezca.
+- **Cerrar con faltantes** (migración `1000`, función `cerrar_pedido_con_faltantes`): la deuda con el proveedor queda solo por lo que llegó en buen estado. Antes seguía siendo el total pedido. Si ya se pagó de más, lo avisa.
+- Guía en los reclamos: el producto cambiado entra con «Recibir mercadería»; si no se repone, «Cerrar con faltantes».
+- **Mensajes de error claros:** sin internet, sesión vencida, carnet repetido, sin permiso, dato no válido. Al ingresar: correo ya registrado, demasiados intentos.
 
 ### [Código 1.0.1] — 27/11/2026 · Revisión en el navegador
 Probado en https://lindo-hogar.pages.dev con la cuenta de la dueña: venta al contado con serie y rebaja, venta a crédito con cliente y garante nuevos, abono, anulación de pago, más plazo, apartado (crear, abonar, completar), cambio de producto, entrega, anulación de venta, pedido a proveedor con recepción parcial y reclamo, pago a proveedor, conteo físico, alta de producto, variante, ajuste de stock y precios, contrato, recibo y nota de venta. Las 61 consultas de las pantallas se cotejaron con las columnas de la base.

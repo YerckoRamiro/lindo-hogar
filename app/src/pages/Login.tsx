@@ -2,8 +2,19 @@ import { useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 import { Simbolo } from '../components/Logo'
 
+/** Mensajes de Supabase Auth en palabras de la tienda. */
+function traducir(m: string) {
+  if (/invalid login|invalid credentials/i.test(m)) return 'Correo o contraseña incorrectos.'
+  if (/not confirmed|confirm/i.test(m)) return 'Primero confirma tu correo con el enlace que te enviamos.'
+  if (/already registered|already been registered/i.test(m)) return 'Ese correo ya tiene cuenta. Ingresa con él o usa "Olvidé mi contraseña".'
+  if (/rate limit|too many|security purposes/i.test(m)) return 'Se hicieron muchos intentos seguidos. Espera unos minutos (los correos pueden tardar hasta una hora) e intenta de nuevo.'
+  if (/password/i.test(m)) return 'La contraseña debe tener al menos 6 caracteres.'
+  if (/failed to fetch|network/i.test(m)) return 'Sin conexión a internet. Revisa la señal e intenta de nuevo.'
+  return m
+}
+
 export default function Login() {
-  const [modo, setModo] = useState<'ingresar' | 'registro'>('ingresar')
+  const [modo, setModo] = useState<'ingresar' | 'registro' | 'recuperar'>('ingresar')
   const [nombre, setNombre] = useState('')
   const [correo, setCorreo] = useState('')
   const [clave, setClave] = useState('')
@@ -14,16 +25,19 @@ export default function Login() {
   async function enviar(e: FormEvent) {
     e.preventDefault()
     setError(''); setAviso(''); setEnviando(true)
-    if (modo === 'ingresar') {
+    if (modo === 'recuperar') {
+      const { error } = await supabase.auth.resetPasswordForEmail(correo.trim(), { redirectTo: window.location.origin })
+      if (error) setError(traducir(error.message))
+      else setAviso('Si el correo tiene cuenta, te llegó un enlace para crear una contraseña nueva. Revisa también la carpeta de spam.')
+    } else if (modo === 'ingresar') {
       const { error } = await supabase.auth.signInWithPassword({ email: correo.trim(), password: clave })
-      if (error) setError(error.message.includes('Invalid') ? 'Correo o contraseña incorrectos.' :
-        error.message.includes('confirm') ? 'Primero confirma tu correo con el enlace que te enviamos.' : error.message)
+      if (error) setError(traducir(error.message))
     } else {
       const { data, error } = await supabase.auth.signUp({
         email: correo.trim(), password: clave,
         options: { data: { nombre: nombre.trim() }, emailRedirectTo: window.location.origin },
       })
-      if (error) setError(error.message.includes('Password') ? 'La contraseña debe tener al menos 6 caracteres.' : error.message)
+      if (error) setError(traducir(error.message))
       else if (!data.session) setAviso('Te enviamos un correo. Abre el enlace para confirmar tu cuenta y luego ingresa.')
     }
     setEnviando(false)
@@ -44,9 +58,9 @@ export default function Login() {
             <Simbolo className="h-16 w-auto" />
             <p className="mt-2 text-3xl font-black"><span className="text-terracota">Lindo</span> <span className="text-verde">Hogar</span></p>
           </div>
-          <h2 className="titulo">{modo === 'ingresar' ? 'Iniciar sesión' : 'Crear cuenta'}</h2>
+          <h2 className="titulo">{modo === 'ingresar' ? 'Iniciar sesión' : modo === 'registro' ? 'Crear cuenta' : 'Olvidé mi contraseña'}</h2>
           <p className="mb-6 text-sm text-cafe/70">
-            {modo === 'ingresar' ? 'Ingresa con tu correo y contraseña.' : 'La dueña activará tu cuenta y te asignará un rol.'}
+            {modo === 'ingresar' ? 'Ingresa con tu correo y contraseña.' : modo === 'registro' ? 'La dueña activará tu cuenta y te asignará un rol.' : 'Escribe tu correo y te enviaremos un enlace para crear una contraseña nueva.'}
           </p>
 
           {modo === 'registro' && (
@@ -59,21 +73,29 @@ export default function Login() {
             <label className="etiqueta" htmlFor="correo">Correo</label>
             <input id="correo" type="email" autoComplete="email" className="campo" required value={correo} onChange={(e) => setCorreo(e.target.value)} placeholder="nombre@correo.com" />
           </div>
-          <div className="mb-6">
-            <label className="etiqueta" htmlFor="clave">Contraseña</label>
-            <input id="clave" type="password" autoComplete={modo === 'ingresar' ? 'current-password' : 'new-password'} minLength={6} className="campo" required value={clave} onChange={(e) => setClave(e.target.value)} />
-          </div>
+          {modo !== 'recuperar' && (
+            <div className="mb-6">
+              <label className="etiqueta" htmlFor="clave">Contraseña</label>
+              <input id="clave" type="password" autoComplete={modo === 'ingresar' ? 'current-password' : 'new-password'} minLength={6} className="campo" required value={clave} onChange={(e) => setClave(e.target.value)} />
+            </div>
+          )}
 
           {error && <p className="mb-4 rounded-xl bg-[#F8DADA] px-3 py-2 text-sm font-bold text-[#A3262A]">{error}</p>}
           {aviso && <p className="mb-4 rounded-xl bg-neblina px-3 py-2 text-sm font-bold text-verde">{aviso}</p>}
 
           <button className="btn-principal w-full" disabled={enviando}>
-            {enviando ? 'Un momento…' : modo === 'ingresar' ? 'Ingresar' : 'Crear cuenta'}
+            {enviando ? 'Un momento…' : modo === 'ingresar' ? 'Ingresar' : modo === 'registro' ? 'Crear cuenta' : 'Enviar enlace'}
           </button>
           <button type="button" className="mt-4 w-full text-sm font-bold text-verde hover:underline"
             onClick={() => { setModo(modo === 'ingresar' ? 'registro' : 'ingresar'); setError(''); setAviso('') }}>
             {modo === 'ingresar' ? '¿Eres nuevo? Crear cuenta' : 'Ya tengo cuenta'}
           </button>
+          {modo === 'ingresar' && (
+            <button type="button" className="mt-2 w-full text-sm font-bold text-terracota hover:underline"
+              onClick={() => { setModo('recuperar'); setError(''); setAviso('') }}>
+              Olvidé mi contraseña
+            </button>
+          )}
         </form>
       </section>
     </div>

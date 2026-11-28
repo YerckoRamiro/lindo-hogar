@@ -2,8 +2,18 @@ import { useQuery } from '@tanstack/react-query'
 import { supabase } from './supabase'
 
 /** Mensaje legible de un error de Supabase o de una función SQL. */
-export const mensajeError = (e: unknown) =>
-  (e && typeof e === 'object' && 'message' in e ? String((e as { message: string }).message) : 'Ocurrió un error')
+export const mensajeError = (e: unknown) => {
+  const m = e && typeof e === 'object' && 'message' in e ? String((e as { message: string }).message) : ''
+  // Los mensajes técnicos de la base o de la red se traducen a algo que la tienda entienda (revisión 1.0.2)
+  if (!m) return 'Ocurrió un error'
+  if (/failed to fetch|networkerror|load failed|network request failed/i.test(m)) return 'Sin conexión a internet. Revisa la señal e intenta de nuevo; no se guardó nada.'
+  if (/jwt expired|invalid jwt|refresh token/i.test(m)) return 'Tu sesión venció. Cierra sesión y vuelve a ingresar.'
+  if (/duplicate key/i.test(m)) return /ci/i.test(m) ? 'Ya existe un registro con ese carnet (CI). Búscalo en vez de crearlo de nuevo.' : 'Ese dato ya está registrado.'
+  if (/permission denied|row-level security/i.test(m)) return 'No tienes permiso para esta acción.'
+  if (/check constraint/i.test(m)) return 'Algún dato no es válido: revisa montos, cantidades y número de cuotas.'
+  if (/violates not-null/i.test(m)) return 'Falta llenar un dato obligatorio.'
+  return m
+}
 
 /** Hoy en Bolivia como aaaa-mm-dd. */
 export const hoyISO = () =>

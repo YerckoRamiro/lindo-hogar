@@ -150,6 +150,15 @@ export function PedidoDetalle() {
     },
     onSuccess: refrescar,
   })
+  // Cierra con faltantes y deja como deuda solo lo que se aceptó (migración 1000)
+  const cerrarFaltantes = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.rpc('cerrar_pedido_con_faltantes', { p_pedido_id: pedidoId })
+      if (error) throw error
+      return data as { total_anterior: number; total: number; saldo_a_favor: number }
+    },
+    onSuccess: refrescar,
+  })
   const quitarItem = useMutation({
     mutationFn: async (itemId: number) => { const { error } = await supabase.from('pedido_items').delete().eq('id', itemId); if (error) throw error },
     onSuccess: refrescar,
@@ -172,11 +181,18 @@ export function PedidoDetalle() {
         </div>
         <div className="flex flex-wrap gap-2">
           {pe.estado === 'borrador' && <button className="btn-secundario" onClick={() => actualizar.mutate({ estado: 'enviado', enviado_en: new Date().toISOString(), fecha_pedido: hoyISO() })}>Marcar como enviado</button>}
-          {pe.estado === 'recibido_parcial' && <button className="btn-borde" onClick={() => window.confirm('¿Cerrar el pedido aunque falten productos?') && actualizar.mutate({ estado: 'cerrado_con_faltantes' })}>Cerrar con faltantes</button>}
+          {pe.estado === 'recibido_parcial' && <button className="btn-borde" disabled={cerrarFaltantes.isPending} onClick={() => window.confirm('¿Cerrar el pedido aunque falten productos? La deuda con el proveedor quedará solo por lo que llegó en buen estado.') && cerrarFaltantes.mutate()}>Cerrar con faltantes</button>}
           {['borrador', 'enviado'].includes(pe.estado) && <button className="btn-borde" onClick={() => window.confirm('¿Cancelar este pedido?') && actualizar.mutate({ estado: 'cancelado' })}>Cancelar pedido</button>}
         </div>
       </div>
       {actualizar.error && <p className="text-sm font-bold text-[#A3262A]">{mensajeError(actualizar.error)}</p>}
+      {cerrarFaltantes.error && <p className="text-sm font-bold text-[#A3262A]">{mensajeError(cerrarFaltantes.error)}</p>}
+      {cerrarFaltantes.data && (
+        <p className="rounded-xl bg-neblina px-3 py-2 text-sm font-bold text-verde">
+          Pedido cerrado. Total ajustado de {formatoBs(cerrarFaltantes.data.total_anterior)} a {formatoBs(cerrarFaltantes.data.total)}.
+          {Number(cerrarFaltantes.data.saldo_a_favor) > 0 && ` Ya se pagó de más: el proveedor nos debe ${formatoBs(cerrarFaltantes.data.saldo_a_favor)}.`}
+        </p>
+      )}
 
       <section className="overflow-x-auto rounded-2xl bg-white ring-1 ring-arena">
         <table className="w-full text-sm">

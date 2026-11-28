@@ -83,6 +83,10 @@ export function Reclamos({ pedidoId }: { pedidoId?: number }) {
   if (!data.length) return <p className="text-cafe/70">{pedidoId ? 'Sin reclamos en este pedido.' : 'No hay reclamos pendientes.'}</p>
   return (
     <ul className="flex flex-col gap-3">
+      <li className="text-sm text-cafe/70">
+        Si el proveedor cambia el producto, cuando llegue regístralo con «Recibir mercadería» para que entre al stock.
+        Si no lo repone, cierra el pedido con «Cerrar con faltantes» y la deuda queda solo por lo que llegó bien.
+      </li>
       {data.map((r) => (
         <li key={r.id} className="tarjeta">
           <div className="flex flex-wrap items-start justify-between gap-2">
