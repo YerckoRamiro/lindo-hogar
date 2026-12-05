@@ -1,0 +1,40 @@
+# Mantener activa la base de datos de Lindo Hogar.
+# Supabase (plan gratis) pausa el proyecto si pasa 7 días sin uso, y entonces la app no puede
+# conectarse (pasó el 05/12/2026). Esta tarea hace una consulta pequeña cada 3 días para que
+# eso no ocurra mientras la tienda todavía no usa el sistema a diario.
+# Si la consulta falla (proyecto pausado o caído), la ejecución sale en rojo y GitHub avisa por correo:
+# en ese caso entra a supabase.com → proyecto lindo-hogar → Restore.
+#
+# La llave que se usa es la PUBLICABLE (la misma que ya va dentro de la app publicada): no es secreta
+# y no da acceso a datos, porque la base no permite lecturas anónimas (RLS).
+name: Mantener activa la base
+
+on:
+  schedule:
+    - cron: '41 13 */3 * *'   # cada 3 días, 09:41 en Bolivia (UTC−4)
+  workflow_dispatch:           # botón "Run workflow" para probarlo a mano
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Consultar la base
+        env:
+          URL: https://ijomyfdwwkfeaavyimxp.supabase.co
+          KEY: sb_publishable_H7-cidm2yXRvfaHoTGxrCw_3TQYK_FI
+        run: |
+          set -u
+          # La consulta llega hasta PostgreSQL; sin sesión, la seguridad responde vacío o "sin permiso",
+          # y eso basta para contar como uso. Lo que importa es que el servidor conteste.
+          codigo=$(curl -sS -o respuesta.txt -w '%{http_code}' --max-time 60 \
+            -H "apikey: $KEY" -H "Authorization: Bearer $KEY" \
+            "$URL/rest/v1/configuracion?select=clave&limit=1" || echo 000)
+          echo "Respuesta HTTP: $codigo"
+          head -c 300 respuesta.txt 2>/dev/null; echo
+          case "$codigo" in
+            200|206|401|403|404) echo "La base respondió: sigue activa." ;;
+            *) echo "::error::La base no respondió bien (HTTP $codigo). Puede estar pausada: supabase.com → lindo-hogar → Restore."; exit 1 ;;
+          esac

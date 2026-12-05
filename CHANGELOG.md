@@ -15,7 +15,7 @@ Cada versión cerrada se guarda en `docs/analisis/` como `.docx` y `.md`. El esq
 
 | Versión | Fecha | Contenido |
 | --- | --- | --- |
-| **1.0.3** | 05/12/2026 | El error de conexión distingue "sin internet" de "el servidor no responde" (p. ej. Supabase pausado). |
+| **1.0.3** | 05/12/2026 | El error de conexión distingue "sin internet" de "el servidor no responde" (p. ej. Supabase pausado); tarea que mantiene activa la base. |
 | 1.0.2 | 27/11/2026 | Segunda revisión: permisos por rol y reglas probados; "Olvidé mi contraseña"; cerrar pedido con faltantes ajusta la deuda; mensajes de error claros. |
 | 1.0.1 | 27/11/2026 | Revisión en el navegador de la app publicada: búsqueda sin tildes, arreglos en Apartados, Entregas, Créditos y en el celular. |
 | 1.0.0 | 27/11/2026 | Etapa 5 (MVP completo): contrato con el formato de la tienda, recibos y nota de venta imprimibles en PDF, montos en letras, página de Configuración, respaldo diario cifrado, preparación para Cloudflare Pages. |
@@ -27,7 +27,7 @@ Cada versión cerrada se guarda en `docs/analisis/` como `.docx` y `.md`. El esq
 ### [Código 1.0.3] — 05/12/2026 · Mensaje de conexión
 - El proyecto de Supabase (plan gratis) se pausó solo tras 7 días sin uso y la app mostraba "Sin conexión a internet" aunque el equipo tenía internet. Se reactivó desde Supabase sin pérdida de datos.
 - `esErrorDeConexion()` y `mensajeConexion()` en `lib/datos.ts`: si el navegador está sin red dice "Sin conexión a internet"; si hay red y el servidor no responde dice "No se pudo conectar con el servidor del sistema…". Lo usan `mensajeError()` y el Login.
-- Para evitar la pausa: uso diario, activar el respaldo diario (sus 2 secretos) o pasar a Supabase Pro.
+- **Para evitar la pausa:** tarea `.github/workflows/mantener-activo.yml` que consulta la base cada 3 días con la llave publicable; si la base no responde, la ejecución sale en rojo y GitHub avisa por correo.
 
 ### [Código 1.0.2] — 27/11/2026 · Segunda revisión
 Probado con usuarios simulados de cada rol (dentro de transacciones que se deshacen, sin dejar datos): registro de cuenta nueva (queda vendedor pendiente), dueña, encargado, vendedor, cuenta pendiente y acceso anónimo. 50 comprobaciones; todas las reglas bloquean lo que deben: rebaja > Bs 100, rebaja > Bs 50 sin la dueña, segundo producto a crédito, cliente con cuota atrasada, a cuenta < Bs 500 (encargado), sin documentos, serie inexistente, sin stock, abono mayor al saldo o negativo; el vendedor no ve costos, no aprueba créditos, no anula, no cambia precios, stock, configuración ni su propio rol; el encargado no ve ganancia ni valor del inventario. En el navegador: cancelar apartado (libera el stock), recibo de apartado, editar cliente, configuración, reportes por fechas, menú de computadora, app instalable.
