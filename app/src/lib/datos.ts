@@ -1,12 +1,26 @@
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from './supabase'
 
+/** ¿El mensaje dice que no se pudo llegar al servidor (red caída o servidor apagado)? */
+export const esErrorDeConexion = (m: string) =>
+  /failed to fetch|networkerror|load failed|network request failed|fetch failed|service unavailable|bad gateway|gateway timeout|upstream|project.*paused/i.test(m)
+
+/**
+ * Distingue "el equipo no tiene internet" de "el servidor no responde".
+ * El navegador sabe si el equipo está sin red (navigator.onLine). Si dice que hay red y aun así falla,
+ * el problema es del servidor: por ejemplo, Supabase gratis pausa el proyecto tras 7 días sin uso (05/12/2026).
+ */
+export const mensajeConexion = (extra = '') =>
+  typeof navigator !== 'undefined' && navigator.onLine === false
+    ? `Sin conexión a internet. Revisa la señal e intenta de nuevo${extra}.`
+    : `No se pudo conectar con el servidor del sistema. Tu internet parece funcionar: espera un momento e intenta de nuevo; si sigue, avisa a quien administra el sistema${extra}.`
+
 /** Mensaje legible de un error de Supabase o de una función SQL. */
 export const mensajeError = (e: unknown) => {
   const m = e && typeof e === 'object' && 'message' in e ? String((e as { message: string }).message) : ''
   // Los mensajes técnicos de la base o de la red se traducen a algo que la tienda entienda (revisión 1.0.2)
   if (!m) return 'Ocurrió un error'
-  if (/failed to fetch|networkerror|load failed|network request failed/i.test(m)) return 'Sin conexión a internet. Revisa la señal e intenta de nuevo; no se guardó nada.'
+  if (esErrorDeConexion(m)) return mensajeConexion('; no se guardó nada')
   if (/jwt expired|invalid jwt|refresh token/i.test(m)) return 'Tu sesión venció. Cierra sesión y vuelve a ingresar.'
   if (/duplicate key/i.test(m)) return /ci/i.test(m) ? 'Ya existe un registro con ese carnet (CI). Búscalo en vez de crearlo de nuevo.' : 'Ese dato ya está registrado.'
   if (/permission denied|row-level security/i.test(m)) return 'No tienes permiso para esta acción.'

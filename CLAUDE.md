@@ -4,7 +4,7 @@ Contexto del proyecto para quien programe con IA (Claude Code u otro asistente).
 
 | Qué | Versión vigente | Dónde |
 | --- | --- | --- |
-| Código | **1.0.2** (MVP completo + 2 revisiones) | `app/`, `supabase/` |
+| Código | **1.0.3** (MVP completo + 3 revisiones) | `app/`, `supabase/` |
 | Análisis de requerimientos | **3.1** (27/11/2026) | `docs/analisis/Analisis_Requerimientos_v3.1.md` · vivo: https://claude.ai/artifact/5vux7Dj4pfnHgYQ5LPCcbN |
 | Diseño del sistema (diagramas) | **1.2** | `docs/diseno/Diseno_Sistema_v1.2.md` · vivo: https://claude.ai/artifact/NXQYoCkwFxMBts44KdMYCL |
 | Esquema SQL | **3.0** (36 tablas, probado en PostgreSQL 16) | `db/schema_v3.0.sql` |
@@ -39,6 +39,7 @@ Si este archivo y los documentos vivos no coinciden, mandan los documentos vivos
 - **Publicación (27/11/2026):** https://lindo-hogar.pages.dev — Cloudflare Pages (cuenta Yerckoramiro@gmail.com, proyecto `lindo-hogar`) conectado a GitHub; cada push a `main` se publica solo. Supabase Auth: Site URL `https://lindo-hogar.pages.dev`, Redirect URLs `https://lindo-hogar.pages.dev/**` y `http://localhost:5173/**`. Configuración: (raíz `app`, `npm run build`, salida `dist`, `NODE_VERSION=22`). `app/public/_redirects` para las rutas de la SPA. Pasos en `docs/operacion/Publicar_y_Respaldar.md`.
 - **Revisión 27/11/2026 (v1.0.1):** todo el flujo probado en la app publicada con datos marcados "PRUEBA". Buscar siempre con `normalizar()` de `lib/format.ts` (sin tildes); clientes por `clientes.busqueda`. Ventas y apartados comparten la numeración (`seq_venta`) y los recibos de crédito y apartado también: por eso los números saltan.
 - **Revisión 2 (v1.0.2):** permisos probados con usuarios simulados por rol en transacciones que se deshacen (ver CHANGELOG). Errores al usuario siempre con `mensajeError()` de `lib/datos.ts`. Contraseña olvidada: cada usuario la recupera por correo (Login → "Olvidé mi contraseña" → `NuevaClave`).
+- **v1.0.3 (05/12/2026):** Supabase gratis **pausa el proyecto tras 7 días sin uso**; la app lo muestra como "No se pudo conectar con el servidor del sistema". Se reactiva en Supabase → proyecto → Restore. Errores de conexión con `mensajeConexion()` de `lib/datos.ts`.
 - **Pendiente técnico:** que la dueña cambie la contraseña de un empleado sin correo necesita una Edge Function con la llave de servicio. El correo de Supabase gratis manda pocos mensajes por hora.
 
 ## 1. El negocio

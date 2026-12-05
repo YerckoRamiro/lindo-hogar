@@ -1,15 +1,17 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 import { Simbolo } from '../components/Logo'
+import { esErrorDeConexion, mensajeConexion } from '../lib/datos'
 
 /** Mensajes de Supabase Auth en palabras de la tienda. */
 function traducir(m: string) {
+  if (esErrorDeConexion(m)) return mensajeConexion()
   if (/invalid login|invalid credentials/i.test(m)) return 'Correo o contraseña incorrectos.'
   if (/not confirmed|confirm/i.test(m)) return 'Primero confirma tu correo con el enlace que te enviamos.'
   if (/already registered|already been registered/i.test(m)) return 'Ese correo ya tiene cuenta. Ingresa con él o usa "Olvidé mi contraseña".'
   if (/rate limit|too many|security purposes/i.test(m)) return 'Se hicieron muchos intentos seguidos. Espera unos minutos (los correos pueden tardar hasta una hora) e intenta de nuevo.'
   if (/password/i.test(m)) return 'La contraseña debe tener al menos 6 caracteres.'
-  if (/failed to fetch|network/i.test(m)) return 'Sin conexión a internet. Revisa la señal e intenta de nuevo.'
+  if (/network/i.test(m)) return mensajeConexion()
   return m
 }
 
